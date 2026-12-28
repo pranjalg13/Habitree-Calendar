@@ -135,6 +135,7 @@ if wait("Meditate", 5) is not None:
     check("unticking on the widget works", wait("0(/| of )1", 60) is not None)
     picture("8-widget-unticked")
     launch()
+    tap("Today")  # It was left on Settings.
     check("the app sees the change from the widget", wait("0 of 1 habits") is not None)
 else:
     print("SKIP ticking on the widget: this launcher made it too small for habit rows")
