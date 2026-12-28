@@ -124,8 +124,14 @@ class GoogleAccount implements CloudAccount {
   static const _scopes = ['https://www.googleapis.com/auth/drive.appdata'];
 
   Future<void>? _ready;
-  Future<void> _prepare() =>
-      _ready ??= GoogleSignIn.instance.initialize(serverClientId: _serverClientId);
+  Future<void> _prepare() async {
+    try {
+      await (_ready ??= GoogleSignIn.instance.initialize(serverClientId: _serverClientId));
+    } catch (_) {
+      _ready = null; // So the next try starts afresh.
+      rethrow;
+    }
+  }
 
   @override
   bool get available => _serverClientId.isNotEmpty;
