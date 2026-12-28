@@ -150,6 +150,7 @@ ThemeData habitreeTheme(Brightness brightness) {
       errorStyle: text(15, color: scheme.error),
     ),
     switchTheme: SwitchThemeData(
+      padding: EdgeInsets.zero,
       thumbColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? c.onPrimary : c.edge,
       ),

@@ -78,13 +78,26 @@ class Device {
   }
 
   final Store store;
-  final AppController app;
+  AppController app;
   final String path;
   final Directory folder;
   final FakeAccount account;
   DateTime _now;
 
   set now(DateTime value) => _now = value;
+
+  /// Starts the app again from what is saved, as after a restart of the phone.
+  Future<void> reopen() async {
+    app.dispose();
+    app = AppController(
+      store: store,
+      copies: app.copies,
+      account: account,
+      clock: () => _now,
+      syncDelay: Duration.zero,
+    );
+    await app.start();
+  }
 
   Future<void> goTo(DateTime time) async {
     _now = time;

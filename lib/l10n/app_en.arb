@@ -481,7 +481,7 @@
       }
     }
   },
-  "combineBothBody": "Keeps every habit and every day, then recounts your leaves from the full history. You would have {count}.",
+  "combineBothBody": "Keeps every habit and every day, then recounts your leaves from the full history. {count, plural, =1{You would have 1 leaf.} other{You would have {count} leaves.}}",
   "@combineBothBody": {
     "placeholders": {
       "count": {
@@ -635,5 +635,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "iconWater": "Water",
+  "iconShoe": "Shoe",
+  "iconBook": "Book",
+  "iconSitting": "Person sitting",
+  "iconCup": "Cup",
+  "iconDumbbell": "Dumbbell",
+  "noBackupFound": "There is no Habitree backup in that account yet. You can start fresh.",
+  "mergeWaiting": "Your phone and your Google backup have different trees."
 }

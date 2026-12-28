@@ -183,13 +183,10 @@ class AppController extends ChangeNotifier {
             r,
       ];
       if (missed.isNotEmpty) {
-        final then = Ledger.build(_data, Day(last), rules: rules);
-        final thenPoints = then.points;
-        final nowPoints = _ledger.points - (_ledger.todayComplete ? 1 : 0);
         _welcome = Welcome(
           last: missed.last,
           missedDays: missed.length,
-          leavesFallen: thenPoints > nowPoints ? thenPoints - nowPoints : 0,
+          leavesFallen: missed.where((r) => r.change < 0).length,
           shieldsUsed: missed.where((r) => r.status == DayStatus.shielded).length,
         );
       }

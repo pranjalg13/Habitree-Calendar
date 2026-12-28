@@ -1465,7 +1465,7 @@ abstract class L10n {
   /// No description provided for @combineBothBody.
   ///
   /// In en, this message translates to:
-  /// **'Keeps every habit and every day, then recounts your leaves from the full history. You would have {count}.'**
+  /// **'Keeps every habit and every day, then recounts your leaves from the full history. {count, plural, =1{You would have 1 leaf.} other{You would have {count} leaves.}}'**
   String combineBothBody(int count);
 
   /// No description provided for @useThisPhoneCloud.
@@ -1587,6 +1587,54 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{stage}, {count, plural, =1{1 leaf} other{{count} leaves}}'**
   String widgetStage(String stage, int count);
+
+  /// No description provided for @iconWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get iconWater;
+
+  /// No description provided for @iconShoe.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoe'**
+  String get iconShoe;
+
+  /// No description provided for @iconBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get iconBook;
+
+  /// No description provided for @iconSitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Person sitting'**
+  String get iconSitting;
+
+  /// No description provided for @iconCup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cup'**
+  String get iconCup;
+
+  /// No description provided for @iconDumbbell.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell'**
+  String get iconDumbbell;
+
+  /// No description provided for @noBackupFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Habitree backup in that account yet. You can start fresh.'**
+  String get noBackupFound;
+
+  /// No description provided for @mergeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone and your Google backup have different trees.'**
+  String get mergeWaiting;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

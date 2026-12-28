@@ -799,7 +799,13 @@ class L10nHi extends L10n {
 
   @override
   String combineBothBody(int count) {
-    return 'हर आदत और हर दिन रखता है, फिर पूरे इतिहास से पत्तियाँ दोबारा गिनता है। आपके पास $count होंगी।';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आपके पास $count पत्तियाँ होंगी।',
+      one: 'आपके पास 1 पत्ती होगी।',
+    );
+    return 'हर आदत और हर दिन रखता है, फिर पूरे इतिहास से पत्तियाँ दोबारा गिनता है। $_temp0';
   }
 
   @override
@@ -900,7 +906,13 @@ class L10nHi extends L10n {
 
   @override
   String awayShields(int count) {
-    return '$count कवच काम आए।';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कवच काम आए।',
+      one: '1 कवच काम आया।',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -950,4 +962,29 @@ class L10nHi extends L10n {
     );
     return '$stage, $_temp0';
   }
+
+  @override
+  String get iconWater => 'पानी';
+
+  @override
+  String get iconShoe => 'जूता';
+
+  @override
+  String get iconBook => 'किताब';
+
+  @override
+  String get iconSitting => 'बैठा व्यक्ति';
+
+  @override
+  String get iconCup => 'प्याला';
+
+  @override
+  String get iconDumbbell => 'डम्बल';
+
+  @override
+  String get noBackupFound =>
+      'उस खाते में अभी Habitree का कोई बैकअप नहीं है। आप नई शुरुआत कर सकते हैं।';
+
+  @override
+  String get mergeWaiting => 'आपके फ़ोन और Google बैकअप में अलग-अलग पेड़ हैं।';
 }

@@ -28,6 +28,7 @@ class DayRecord {
     required this.status,
     required this.scheduled,
     required this.done,
+    this.change = 0,
   });
 
   final Day day;
@@ -36,6 +37,9 @@ class DayRecord {
   /// Ids of the habits scheduled that day, in list order.
   final List<String> scheduled;
   final Set<String> done;
+
+  /// Leaves gained or lost: 1, 0 or -1. A full tree gains none and a seed loses none.
+  final int change;
 }
 
 enum ShieldEventKind { earned, used }
@@ -89,6 +93,7 @@ class Ledger {
         final scheduled = plan.scheduledOn(day);
         final done = plan.doneOn(day, scheduled);
         final DayStatus status;
+        final before = points;
         if (scheduled.isEmpty) {
           status = DayStatus.rest;
         } else if (done.length == scheduled.length) {
@@ -108,7 +113,13 @@ class Ledger {
             status = done.isEmpty ? DayStatus.missed : DayStatus.partial;
           }
         }
-        days[day] = DayRecord(day: day, status: status, scheduled: scheduled, done: done);
+        days[day] = DayRecord(
+          day: day,
+          status: status,
+          scheduled: scheduled,
+          done: done,
+          change: points - before,
+        );
 
         // The month has to be over before its shield arrives.
         if (day.isLastOfMonth &&

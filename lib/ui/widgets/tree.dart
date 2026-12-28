@@ -293,3 +293,72 @@ class _ScenePainter extends CustomPainter {
   bool shouldRepaint(_ScenePainter old) =>
       old.hill != hill || old.sun != sun || old.sunRadius != sunRadius || old.c != c;
 }
+
+/// A tree that never changes, for examples and comparisons.
+class StillTree extends StatelessWidget {
+  const StillTree({super.key, required this.leaves, required this.size, this.newLeaf = false});
+  final int leaves;
+  final double size;
+
+  /// Shows the newest leaf in gold.
+  final bool newLeaf;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _StillPainter(leaves, newLeaf, context.hb),
+      ),
+    ),
+  );
+}
+
+class _StillPainter extends CustomPainter {
+  const _StillPainter(this.leaves, this.newLeaf, this.colors);
+  final int leaves;
+  final bool newLeaf;
+  final HbColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintTreeWithCount(
+    canvas,
+    size.width,
+    TreeShape.withLeaves(leaves),
+    colors,
+    leaves,
+    newLeaf ? 1 : 0,
+  );
+
+  @override
+  bool shouldRepaint(_StillPainter old) =>
+      old.leaves != leaves || old.newLeaf != newLeaf || old.colors != colors;
+}
+
+/// One fallen leaf, lying on its side.
+class FallenLeaf extends StatelessWidget {
+  const FallenLeaf({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Transform.rotate(
+      angle: 68 * math.pi / 180,
+      child: CustomPaint(size: Size.square(size), painter: _LeafPainter(context.hb.newLeaf)),
+    ),
+  );
+}
+
+class _LeafPainter extends CustomPainter {
+  const _LeafPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    canvas.drawPath(svgPath(leafPath), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_LeafPainter old) => old.color != color;
+}

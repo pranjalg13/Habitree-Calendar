@@ -1,0 +1,29 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app/controller.dart';
+import '../services/files.dart';
+import '../services/notifications.dart';
+
+/// Gives every screen the controller and the phone's services. Screens that read
+/// [app] rebuild when it changes.
+class HabitreeScope extends InheritedNotifier<AppController> {
+  const HabitreeScope({
+    super.key,
+    required AppController app,
+    required this.reminders,
+    required this.files,
+    required super.child,
+  }) : super(notifier: app);
+
+  final Reminders reminders;
+  final Files files;
+
+  AppController get app => notifier!;
+
+  static HabitreeScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HabitreeScope>()!;
+}
+
+extension ScopeContext on BuildContext {
+  AppController get app => HabitreeScope.of(this).app;
+}

@@ -833,7 +833,13 @@ class L10nEn extends L10n {
 
   @override
   String combineBothBody(int count) {
-    return 'Keeps every habit and every day, then recounts your leaves from the full history. You would have $count.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You would have $count leaves.',
+      one: 'You would have 1 leaf.',
+    );
+    return 'Keeps every habit and every day, then recounts your leaves from the full history. $_temp0';
   }
 
   @override
@@ -1013,4 +1019,30 @@ class L10nEn extends L10n {
     );
     return '$stage, $_temp0';
   }
+
+  @override
+  String get iconWater => 'Water';
+
+  @override
+  String get iconShoe => 'Shoe';
+
+  @override
+  String get iconBook => 'Book';
+
+  @override
+  String get iconSitting => 'Person sitting';
+
+  @override
+  String get iconCup => 'Cup';
+
+  @override
+  String get iconDumbbell => 'Dumbbell';
+
+  @override
+  String get noBackupFound =>
+      'There is no Habitree backup in that account yet. You can start fresh.';
+
+  @override
+  String get mergeWaiting =>
+      'Your phone and your Google backup have different trees.';
 }
