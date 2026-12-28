@@ -1,0 +1,105 @@
+import '../domain/notification_plan.dart';
+
+enum AppLanguage { system, en, hi }
+
+enum AppTheme { system, light, dark }
+
+/// Choices that belong to this device. They are not synced or exported.
+class Settings {
+  const Settings({
+    this.language = AppLanguage.system,
+    this.theme = AppTheme.system,
+    this.eveningReminder = true,
+    this.eveningMinutes = 20 * 60 + 30,
+    this.morningAfter = true,
+    this.namesInNotifications = false,
+    this.namesOnWidget = false,
+    this.onboarded = false,
+    this.lastOpened,
+    this.account,
+    this.lastSynced,
+  });
+
+  final AppLanguage language;
+  final AppTheme theme;
+  final bool eveningReminder;
+  final int eveningMinutes;
+  final bool morningAfter;
+  final bool namesInNotifications;
+  final bool namesOnWidget;
+  final bool onboarded;
+
+  /// Day number of the last visit, used to greet someone after a missed day.
+  final int? lastOpened;
+
+  /// Email of the signed-in Google account, or null.
+  final String? account;
+
+  /// Milliseconds since the epoch.
+  final int? lastSynced;
+
+  NoticeSettings get notices => NoticeSettings(
+    evening: eveningReminder,
+    eveningMinutes: eveningMinutes,
+    morningAfter: morningAfter,
+  );
+
+  Settings copyWith({
+    AppLanguage? language,
+    AppTheme? theme,
+    bool? eveningReminder,
+    int? eveningMinutes,
+    bool? morningAfter,
+    bool? namesInNotifications,
+    bool? namesOnWidget,
+    bool? onboarded,
+    int? lastOpened,
+    String? Function()? account,
+    int? Function()? lastSynced,
+  }) => Settings(
+    language: language ?? this.language,
+    theme: theme ?? this.theme,
+    eveningReminder: eveningReminder ?? this.eveningReminder,
+    eveningMinutes: eveningMinutes ?? this.eveningMinutes,
+    morningAfter: morningAfter ?? this.morningAfter,
+    namesInNotifications: namesInNotifications ?? this.namesInNotifications,
+    namesOnWidget: namesOnWidget ?? this.namesOnWidget,
+    onboarded: onboarded ?? this.onboarded,
+    lastOpened: lastOpened ?? this.lastOpened,
+    account: account == null ? this.account : account(),
+    lastSynced: lastSynced == null ? this.lastSynced : lastSynced(),
+  );
+
+  Map<String, String?> toMap() => {
+    'language': language.name,
+    'theme': theme.name,
+    'eveningReminder': '$eveningReminder',
+    'eveningMinutes': '$eveningMinutes',
+    'morningAfter': '$morningAfter',
+    'namesInNotifications': '$namesInNotifications',
+    'namesOnWidget': '$namesOnWidget',
+    'onboarded': '$onboarded',
+    'lastOpened': lastOpened?.toString(),
+    'account': account,
+    'lastSynced': lastSynced?.toString(),
+  };
+
+  /// Anything missing or unreadable falls back to its default.
+  factory Settings.fromMap(Map<String, String> m) {
+    const base = Settings();
+    bool flag(String key, bool fallback) => bool.tryParse(m[key] ?? '') ?? fallback;
+    return Settings(
+      language: AppLanguage.values.asNameMap()[m['language']] ?? base.language,
+      theme: AppTheme.values.asNameMap()[m['theme']] ?? base.theme,
+      eveningReminder: flag('eveningReminder', base.eveningReminder),
+      eveningMinutes: int.tryParse(m['eveningMinutes'] ?? '') ?? base.eveningMinutes,
+      morningAfter: flag('morningAfter', base.morningAfter),
+      namesInNotifications: flag('namesInNotifications', base.namesInNotifications),
+      namesOnWidget: flag('namesOnWidget', base.namesOnWidget),
+      onboarded: flag('onboarded', base.onboarded),
+      lastOpened: int.tryParse(m['lastOpened'] ?? ''),
+      account: m['account'],
+      lastSynced: int.tryParse(m['lastSynced'] ?? ''),
+    );
+  }
+}

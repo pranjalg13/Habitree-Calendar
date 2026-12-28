@@ -1,0 +1,639 @@
+{
+  "@@locale": "en",
+  "appName": "Habitree",
+  "tabToday": "Today",
+  "tabCalendar": "Calendar",
+  "tabStatistics": "Statistics",
+  "tabSettings": "Settings",
+  "stageSeed": "Seed",
+  "stageSprout": "Sprout",
+  "stageSeedling": "Seedling",
+  "stageSapling": "Sapling",
+  "stageYoungTree": "Young tree",
+  "stageMatureTree": "Mature tree",
+  "addHabit": "Add a habit",
+  "seeAllHabits": "See all habits",
+  "avoid": "Avoid",
+  "statusComplete": "Complete",
+  "statusPartial": "Partly done",
+  "statusMissed": "Missed",
+  "statusShielded": "Shielded",
+  "statusRest": "Rest day",
+  "dayComplete": "Complete. One leaf grew.",
+  "dayCompleteMature": "Complete. Your tree is fully grown.",
+  "dayPartial": "Partly done. One leaf fell.",
+  "dayMissed": "Missed. One leaf fell.",
+  "dayMissedNoLeaf": "Not finished. There was no leaf to lose.",
+  "dayShielded": "A shield protected this day.",
+  "dayRest": "Rest day. Nothing scheduled.",
+  "dayOpen": "Today, still open.",
+  "dayFuture": "Not here yet.",
+  "dayBeforeStart": "Before you planted your seed.",
+  "done": "Done",
+  "notDone": "Not done",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "daysInARow": "days in a row",
+  "completionRate": "Completion rate",
+  "successfulDays": "Successful days",
+  "leavesOnTree": "Leaves on your tree",
+  "completeDaysByMonth": "Complete days each month",
+  "shieldsTitle": "Shields",
+  "howTheyWork": "How they work",
+  "shieldUsed": "Protected your streak",
+  "shieldEarned": "Shield earned",
+  "growthTitle": "How your tree grows",
+  "whatEachDayDoes": "What each day does",
+  "ruleCompleteTitle": "Finish every habit due today",
+  "ruleCompleteBody": "Your tree gets one leaf.",
+  "ruleMissedTitle": "Miss some or all of them",
+  "ruleMissedBody": "One leaf falls. You never go below zero.",
+  "ruleShieldTitle": "Hold a shield when you miss",
+  "ruleShieldBody": "It is used for you. No leaf falls and your streak stays.",
+  "ruleRestTitle": "Have nothing scheduled",
+  "ruleRestBody": "That is a rest day. Nothing changes.",
+  "earningShields": "Earning shields.",
+  "startToday": "Start today",
+  "goToToday": "Go to today",
+  "newHabit": "New habit",
+  "editHabit": "Edit habit",
+  "kindBuild": "Something to do",
+  "kindAvoid": "Something to avoid",
+  "name": "Name",
+  "note": "Note",
+  "optional": "(optional)",
+  "nameHint": "Morning walk",
+  "noteHint": "Anything that helps you remember",
+  "iconAndColor": "Icon and color",
+  "repeat": "Repeat",
+  "everyDay": "Every day",
+  "pickADay": "Pick at least one day",
+  "reminder": "Reminder",
+  "onlyThisHabit": "Only for this habit",
+  "saveHabit": "Save habit",
+  "nameNeeded": "Give your habit a name",
+  "allHabits": "All habits",
+  "archived": "Archived",
+  "noHabits": "No habits yet",
+  "noHabitsBody": "Add one small thing to start growing your tree.",
+  "restore": "Restore",
+  "edit": "Edit",
+  "archive": "Archive",
+  "archiveBody": "Stops from today. Past days stay as they are.",
+  "delete": "Delete",
+  "deleteBody": "Asks first, then recounts your history.",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "back": "Back",
+  "welcomeTitle": "Grow a tree, one good day at a time.",
+  "plantSeed": "Plant my seed",
+  "restoreBackup": "Restore a backup",
+  "next": "Next",
+  "rulesTitle": "One day, one leaf.",
+  "rulesBody": "That is the whole idea. Here is how each kind of day plays out.",
+  "introDoneTitle": "Everything done",
+  "introDoneBody": "Your tree gets a new leaf.",
+  "introMissTitle": "A missed day",
+  "introMissBody": "One leaf falls. The rest of your tree stays.",
+  "introShieldTitle": "A shielded day",
+  "introRestTitle": "A rest day",
+  "introRestBody": "Nothing scheduled, so nothing changes.",
+  "firstHabitTitle": "What will you start with?",
+  "firstHabitBody": "One small thing is plenty. You can add more later.",
+  "remindMeAt": "Remind me at",
+  "suggestWalk": "Morning walk",
+  "suggestRead": "Read 10 pages",
+  "suggestMeditate": "Meditate",
+  "suggestSugar": "No sugar in tea",
+  "remindersBody": "Android will ask for your permission next. This is what a reminder looks like:",
+  "remindersPrivacy": "Habit names stay off your lock screen unless you choose to show them in Settings.",
+  "allowReminders": "Allow reminders",
+  "notNow": "Not now",
+  "accountTitle": "You do not need an account.",
+  "accountBody": "Habitree works fully on this phone, even offline.",
+  "onThisPhone": "On this phone",
+  "onThisPhoneBody": "Private to you. If you lose the phone, you lose the tree, unless you export it.",
+  "withGoogle": "Backed up with Google",
+  "withGoogleBody": "Adds a cloud copy and syncs your other devices.",
+  "keepOnPhone": "Keep it on this phone",
+  "continueWithGoogle": "Continue with Google",
+  "notBackedUp": "Not backed up",
+  "notBackedUpBody": "Everything is saved on this phone only.",
+  "backedUp": "Backed up with Google",
+  "syncing": "Syncing…",
+  "syncFailed": "Could not sync. Your progress is safe on this phone.",
+  "syncNow": "Sync now",
+  "signOut": "Sign out",
+  "signedOut": "Signed out. Your tree is still on this phone.",
+  "signInFailed": "Google sign-in did not finish. Nothing was changed.",
+  "signInNotSetUp": "Google sign-in is not set up in this version of the app.",
+  "language": "Language",
+  "deviceLanguage": "Device language",
+  "reminders": "Reminders",
+  "eveningReminder": "Evening reminder",
+  "afterMissed": "After a missed or shielded day",
+  "afterMissedBody": "A short note the next morning",
+  "remindersBlocked": "Reminders are turned off for Habitree on this phone.",
+  "turnOn": "Turn on",
+  "privacy": "Privacy",
+  "namesInNotifications": "Show habit names in notifications",
+  "namesInNotificationsOff": "Off, so names stay off your lock screen",
+  "namesInNotificationsOn": "On, so names can appear on your lock screen",
+  "namesOnWidget": "Show habit names on the widget",
+  "namesOnWidgetOff": "Off, so the widget shows counts only",
+  "namesOnWidgetOn": "On, so you can tick habits from the widget",
+  "yourTreeAndData": "Your tree and data",
+  "howGrowthWorks": "How growth and shields work",
+  "theme": "Theme",
+  "themeSystem": "Same as device",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "exportData": "Export my data",
+  "importData": "Import from a file",
+  "importBadFile": "That file is not a Habitree backup, or it is damaged. Nothing was changed.",
+  "importNewer": "That backup was made by a newer version of Habitree. Update the app, then try again.",
+  "imported": "Your backup is in place.",
+  "chooseFile": "Choose a file",
+  "savedCopies": "Copies saved on this phone",
+  "savedCopiesNone": "Habitree saves a copy here before it replaces or combines anything.",
+  "mergeTitle": "Choose what to keep",
+  "mergeBodyCloud": "Your Google backup already has a tree in it. Nothing changes until you choose.",
+  "mergeBodyFile": "This file has a tree in it, and so does your phone. Nothing changes until you choose.",
+  "thisPhone": "This phone",
+  "googleBackup": "Google backup",
+  "backupFile": "Backup file",
+  "combineBoth": "Combine both",
+  "useThisPhone": "Use this phone",
+  "useBackup": "Use the backup",
+  "mergeSafety": "We save a file of both trees first, so you can go back.",
+  "awayTitle": "Good to see you again.",
+  "saveFailed": "That did not save. Please try again.",
+  "loadFailed": "Habitree could not open your data. It has not been changed.",
+  "tryAgain": "Try again",
+  "noticeHabitTitle": "Time for a habit",
+  "noticeHabitBody": "A small step for your tree.",
+  "noticeEveningBody": "There is still time before the day ends.",
+  "noticeShieldUsedTitle": "A shield covered yesterday",
+  "noticeShieldEarnedTitle": "You earned a shield",
+  "noticeLeafTitle": "One leaf fell yesterday",
+  "noticeMissedTitle": "A new day for your tree",
+  "channelReminders": "Habit reminders",
+  "channelProgress": "Tree and shield news",
+  "widgetSeeAll": "See all in Today",
+  "widgetRest": "Rest day",
+  "widgetOpen": "Open Habitree to begin",
+  "restToday": "A rest day",
+  "restTodayBody": "Nothing is scheduled today. Your tree and streak stay as they are.",
+  "msgFresh": "A fresh day. Start with whichever is easiest.",
+  "msgAlmost": "One more and today's leaf opens.",
+  "msgAllDone": "All done. Today's leaf just opened.",
+  "msgAllDoneMature": "All done. Your tree is fully grown.",
+  "optionsColorRust": "Rust",
+  "optionsColorTeal": "Teal",
+  "optionsColorRose": "Rose",
+  "optionsColorOlive": "Olive",
+  "optionsColorViolet": "Violet",
+  "optionsColorLeaf": "Leaf green",
+  "leavesOf": "{count, plural, =1{leaf} other{leaves}}\nof {goal}",
+  "@leavesOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dayStreak": "day streak",
+  "shieldsOf": "{count, plural, =1{shield} other{shields}}\nof {max}",
+  "@shieldsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "habitsCompleted": "{done} of {total} habits completed",
+  "@habitsCompleted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "msgMore": "{count} more and today's leaf opens.",
+  "@msgMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treeLabel": "Your tree: {stage}, {count, plural, =1{1 leaf} other{{count} leaves}}",
+  "@treeLabel": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "longestStreak": "{count, plural, =1{Your longest streak is 1 day.} other{Your longest streak is {count} days.}}",
+  "@longestStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xOfY": "{x} of {y}",
+  "@xOfY": {
+    "placeholders": {
+      "x": {
+        "type": "int"
+      },
+      "y": {
+        "type": "int"
+      }
+    }
+  },
+  "reachLine": "Reach the dashed line, {days} days, to earn a shield.",
+  "@reachLine": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "shieldOnTheWay": "{month}'s shield is earned",
+  "@shieldOnTheWay": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "shieldProgress": "{count} of {days} days towards the next one",
+  "@shieldProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "arrives": "Arrives {date}",
+  "@arrives": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthBar": "{month}: {count, plural, =1{1 complete day} other{{count} complete days}}",
+  "@monthBar": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leavesRange": "{from} to {to}",
+  "@leavesRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "leavesCount": "{count, plural, =1{1 leaf} other{{count} leaves}}",
+  "@leavesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "youAreHere": "{count}, you are here",
+  "@youAreHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earningShieldsBody": "Complete at least {days} scheduled days in a month and one shield arrives when the month ends. You can hold {max}.",
+  "@earningShieldsBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "introShieldBody": "Complete {days} days in a month to earn a shield. It covers a miss for you.",
+  "@introShieldBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeBody": "Finish the day's habits and your tree gets a leaf. At {goal} leaves, it is fully grown.",
+  "@welcomeBody": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "stepOf": "Step {step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAWeek": "{count, plural, =1{1 day a week} other{{count} days a week}}",
+  "@daysAWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "everyDayBut": "Every day but {day}",
+  "@everyDayBut": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stoppedOn": "Stopped {date}",
+  "@stoppedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "optionsFor": "Options for {name}",
+  "@optionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Delete “{name}”?",
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWarning": "It is removed from every past day too, so your leaves and streak will be recounted. To keep your history, archive it instead.",
+  "remindersTitle": "May we remind you at {time}?",
+  "@remindersTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersTitlePlain": "May we remind you?",
+  "reminderAt": "Reminder time, {time}",
+  "@reminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningReminderBody": "{time}, only if habits are left",
+  "@eveningReminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSynced": "{email}\nLast synced {when}",
+  "@lastSynced": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeSummary": "{leaves, plural, =1{1 leaf} other{{leaves} leaves}}, {habits, plural, =1{1 habit} other{{habits} habits}}",
+  "@mergeSummary": {
+    "placeholders": {
+      "leaves": {
+        "type": "int"
+      },
+      "habits": {
+        "type": "int"
+      }
+    }
+  },
+  "sinceDate": "Since {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastRecordDate": "Last used {date}",
+  "@lastRecordDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "combineBothBody": "Keeps every habit and every day, then recounts your leaves from the full history. You would have {count}.",
+  "@combineBothBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "useThisPhoneCloud": "{count, plural, =1{Replaces the backup with your 1 leaf.} other{Replaces the backup with your {count} leaves.}}",
+  "@useThisPhoneCloud": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "useThisPhoneFile": "Leaves everything here as it is.",
+  "useBackupBody": "{count, plural, =1{Replaces this phone with the 1 leaf.} other{Replaces this phone with the {count} leaves.}}",
+  "@useBackupBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missPartialTitle": "{done} of {total} still counts for something.",
+  "@missPartialTitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "missTitle": "Today is a fresh start.",
+  "missPartialBody": "{left, plural, =0{Yesterday was partly done, so one leaf fell.} =1{Yesterday was partly done, so one leaf fell. The other one is right where you left it.} other{Yesterday was partly done, so one leaf fell. The other {left} are right where you left them.}}",
+  "@missPartialBody": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "missBody": "{left, plural, =0{Yesterday slipped by, so one leaf fell.} =1{Yesterday slipped by, so one leaf fell. The other one is right where you left it.} other{Yesterday slipped by, so one leaf fell. The other {left} are right where you left them.}}",
+  "@missBody": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "missNoLeafBody": "Yesterday was not finished, but there was no leaf to lose.",
+  "newStreak": "{best, plural, =0{A new streak can start today.} =1{A new streak can start today. Your longest, 1 day, stays on record.} other{A new streak can start today. Your longest, {best} days, stays on record.}}",
+  "@newStreak": {
+    "placeholders": {
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "shieldTitle": "A shield looked after yesterday.",
+  "shieldBody": "No leaf fell, and your {streak}-day streak is still going.",
+  "@shieldBody": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "shieldLeft": "{count, plural, =0{That was your last shield. Complete {days} days in a month to earn the next one.} =1{You have 1 shield left.} other{You have {count} shields left.}}",
+  "@shieldLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "awayBody": "{fell, plural, =0{No leaves fell while you were away.} =1{While you were away, 1 leaf fell.} other{While you were away, {fell} leaves fell.}} {left, plural, =0{Your seed is ready to grow again.} =1{1 is still on your tree.} other{{left} are still on your tree.}}",
+  "@awayBody": {
+    "placeholders": {
+      "fell": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "awayShields": "{count, plural, =1{1 shield was used.} other{{count} shields were used.}}",
+  "@awayShields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeEveningTitle": "{count, plural, =1{One habit left today} =2{Two habits left today} other{{count} habits left today}}",
+  "@noticeEveningTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeLeafBody": "{left, plural, =0{Today is a fresh start.} =1{Your other leaf is fine. Today is a fresh start.} other{Your other {left} are fine. Today is a fresh start.}}",
+  "@noticeLeafBody": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeShieldUsedBody": "Your {streak}-day streak is still going.",
+  "@noticeShieldUsedBody": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeShieldEarnedBody": "That was {days} complete days in one month. It is ready if you need it.",
+  "@noticeShieldEarnedBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetDone": "{done} of {total} done",
+  "@widgetDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetStage": "{stage}, {count, plural, =1{1 leaf} other{{count} leaves}}",
+  "@widgetStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
