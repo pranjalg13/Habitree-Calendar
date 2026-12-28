@@ -87,17 +87,17 @@ extension HbContext on BuildContext {
 }
 
 /// Titles and numbers, in Baloo 2.
-TextStyle display(double size, {int weight = 600, double height = 1.2, Color? color}) =>
-    TextStyle(
-      fontFamily: 'Baloo2',
-      fontFamilyFallback: const ['Mukta'],
-      fontSize: size,
-      height: height,
-      color: color,
-      fontWeight: FontWeight.values[weight ~/ 100 - 1],
-      fontVariations: [FontVariation('wght', weight.toDouble())],
-      leadingDistribution: TextLeadingDistribution.even,
-    );
+TextStyle display(double size, {int weight = 600, double height = 1.2, Color? color}) => TextStyle(
+  fontFamily: 'Baloo2',
+  fontFamilyFallback: const ['Mukta'],
+  fontSize: size,
+  height: height,
+  color: color,
+  fontWeight: FontWeight.values[weight ~/ 100 - 1],
+  fontVariations: [FontVariation('wght', weight.toDouble())],
+  letterSpacing: 0,
+  leadingDistribution: TextLeadingDistribution.even,
+);
 
 /// Everything else, in Mukta.
 TextStyle text(double size, {int weight = 400, double height = 1.4, Color? color}) => TextStyle(
@@ -106,6 +106,8 @@ TextStyle text(double size, {int weight = 400, double height = 1.4, Color? color
   height: height,
   color: color,
   fontWeight: FontWeight.values[weight ~/ 100 - 1],
+  // Material adds a little space between letters by default. The design does not.
+  letterSpacing: 0,
   leadingDistribution: TextLeadingDistribution.even,
 );
 

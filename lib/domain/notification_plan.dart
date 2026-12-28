@@ -126,9 +126,11 @@ List<Notice> planNotices(
     }
     final newMonth = today.firstOfNextMonth;
     if (newMonth - today < noticeHorizonDays) {
-      final earned = Ledger.build(data, newMonth, rules: rules).shieldEvents.any(
-        (e) => e.kind == ShieldEventKind.earned && e.day == newMonth,
-      );
+      final earned = Ledger.build(
+        data,
+        newMonth,
+        rules: rules,
+      ).shieldEvents.any((e) => e.kind == ShieldEventKind.earned && e.day == newMonth);
       if (earned) {
         add(
           Notice(

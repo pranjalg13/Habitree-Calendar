@@ -72,71 +72,78 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ColoredBox(
               color: c.surface,
               child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
-                    child: _header(context, app, month, firstMonth, lastMonth),
-                  ),
-                ),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SafeArea(
+                    bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(13, 4, 13, 0),
-                      child: Column(
-                        children: [
-                          ExcludeSemantics(
-                            child: Row(
-                              children: [
-                                for (var i = 0; i < 7; i++)
-                                  Expanded(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        context.weekdayShort(i),
-                                        style: text(13, weight: 600, height: 1.45, color: c.inkMuted),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
+                      child: _header(context, app, month, firstMonth, lastMonth),
+                    ),
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(13, 4, 13, 0),
+                        child: Column(
+                          children: [
+                            ExcludeSemantics(
+                              child: Row(
+                                children: [
+                                  for (var i = 0; i < 7; i++)
+                                    Expanded(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          context.weekdayShort(i),
+                                          style: text(
+                                            13,
+                                            weight: 600,
+                                            height: 1.45,
+                                            color: c.inkMuted,
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          for (var i = 0; i < cells.length; i += 7)
-                            Row(children: cells.sublist(i, i + 7)),
+                            for (var i = 0; i < cells.length; i += 7)
+                              Row(children: cells.sublist(i, i + 7)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      alignment: AlignmentDirectional.centerStart,
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 3,
+                        children: [
+                          for (final s in DayStatus.values)
+                            if (s != DayStatus.open)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  DayMark(s, size: 20),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      context.statusName(s),
+                                      style: text(14, height: 1.45, color: c.inkMuted),
+                                    ),
+                                  ),
+                                ],
+                              ),
                         ],
                       ),
                     ),
                   ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 3,
-                      children: [
-                        for (final s in DayStatus.values)
-                          if (s != DayStatus.open)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                DayMark(s, size: 20),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    context.statusName(s),
-                                    style: text(14, height: 1.45, color: c.inkMuted),
-                                  ),
-                                ),
-                              ],
-                            ),
-                      ],
-                    ),
-                  ),
-                ),
                 ],
               ),
             ),
@@ -174,22 +181,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
       HbIconButton(
         'back',
         label: l.previousMonth,
-        onPressed: month <= firstMonth
-            ? null
-            : () => _showMonth(month.previous.firstOfMonth, app),
+        onPressed: month <= firstMonth ? null : () => _showMonth(month.previous.firstOfMonth, app),
       ),
       HbIconButton(
         'forward',
         label: l.nextMonth,
-        onPressed: month >= lastMonth
-            ? null
-            : () => _showMonth(month.firstOfNextMonth, app),
+        onPressed: month >= lastMonth ? null : () => _showMonth(month.firstOfNextMonth, app),
       ),
     ];
     if (MediaQuery.textScalerOf(context).scale(10) > 13) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [title, Row(mainAxisAlignment: MainAxisAlignment.end, children: controls)],
+        children: [
+          title,
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: controls),
+        ],
       );
     }
     return Row(
@@ -213,16 +219,21 @@ class DayInfo {
   const DayInfo(this.status, this.words, this.scheduled, this.done);
 
   factory DayInfo.of(AppController app, Day day) => switch (app.ledger.days[day]) {
-    final record? => DayInfo(record.status, (l) {
-      return switch (record.status) {
-        DayStatus.complete => record.change > 0 ? l.dayComplete : l.dayCompleteMature,
-        DayStatus.partial => record.change < 0 ? l.dayPartial : l.dayMissedNoLeaf,
-        DayStatus.missed => record.change < 0 ? l.dayMissed : l.dayMissedNoLeaf,
-        DayStatus.shielded => l.dayShielded,
-        DayStatus.rest => l.dayRest,
-        DayStatus.open => l.dayOpen,
-      };
-    }, record.scheduled, record.done),
+    final record? => DayInfo(
+      record.status,
+      (l) {
+        return switch (record.status) {
+          DayStatus.complete => record.change > 0 ? l.dayComplete : l.dayCompleteMature,
+          DayStatus.partial => record.change < 0 ? l.dayPartial : l.dayMissedNoLeaf,
+          DayStatus.missed => record.change < 0 ? l.dayMissed : l.dayMissedNoLeaf,
+          DayStatus.shielded => l.dayShielded,
+          DayStatus.rest => l.dayRest,
+          DayStatus.open => l.dayOpen,
+        };
+      },
+      record.scheduled,
+      record.done,
+    ),
     null when day <= app.today => DayInfo(null, (l) => l.dayBeforeStart, const [], const {}),
     null => () {
       final scheduled = app.plan.scheduledOn(day);
@@ -267,10 +278,7 @@ class _Cell extends StatelessWidget {
         padding: const EdgeInsets.only(top: 3),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            width: 2,
-            color: selected ? context.hb.ink : Colors.transparent,
-          ),
+          border: Border.all(width: 2, color: selected ? context.hb.ink : Colors.transparent),
         ),
         child: Column(
           children: [
@@ -325,7 +333,13 @@ class _Details extends StatelessWidget {
                         child: Row(
                           children: [
                             if (info.done.contains(id))
-                              HbIcon('check', size: 20, stroke: 2.6, color: c.primary, label: l.done)
+                              HbIcon(
+                                'check',
+                                size: 20,
+                                stroke: 2.6,
+                                color: c.primary,
+                                label: l.done,
+                              )
                             else
                               Semantics(
                                 label: day <= app.today ? l.notDone : null,

@@ -80,6 +80,8 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
   Widget build(BuildContext context) {
     final c = context.hb;
     final l = context.l;
+    // White has to stay readable on it, so dark mode uses the darker of the two grays.
+    final unpicked = HbColors.light.inkMuted;
     final iconNames = {
       'water': l.iconWater,
       'walk': l.iconShoe,
@@ -132,7 +134,7 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                         onTap: () => setState(() => _icon = name),
                         child: HabitDisc(
                           icon: name,
-                          color: name == _icon ? Color(_color) : c.edge,
+                          color: name == _icon ? Color(_color) : unpicked,
                         ),
                       ),
                   ]),
@@ -158,7 +160,9 @@ class _HabitFormScreenState extends State<HabitFormScreen> {
                   const SizedBox(height: 15),
                   Container(
                     padding: const EdgeInsets.only(top: 10),
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.line)),
+                    ),
                     child: Row(
                       children: [
                         Expanded(
@@ -211,12 +215,7 @@ class _PickRow extends StatelessWidget {
 }
 
 class _Pick extends StatelessWidget {
-  const _Pick({
-    required this.label,
-    required this.on,
-    required this.onTap,
-    required this.child,
-  });
+  const _Pick({required this.label, required this.on, required this.onTap, required this.child});
   final String label;
   final bool on;
   final VoidCallback onTap;

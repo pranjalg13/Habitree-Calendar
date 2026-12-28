@@ -64,8 +64,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Future<void> _export() async {
     final app = context.app;
     final d = app.today;
-    final date =
-        '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.dayOfMonth}'.padLeft(2, '0')}';
+    final date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.dayOfMonth}'.padLeft(2, '0')}';
     await saved(
       context,
       HabitreeScope.of(context).files.share('habitree-$date.json', app.exportText()),
@@ -305,7 +304,9 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 60),
     padding: const EdgeInsets.symmetric(vertical: 5),
-    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.hb.line))),
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.hb.line)),
+    ),
     child: child,
   );
 }
@@ -341,7 +342,17 @@ class _SwitchRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Semantics(button: true, child: InkWell(onTap: onTapText, child: words)),
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  onTap: onTapText,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 50),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: words,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Semantics(label: title, child: toggle),
@@ -353,7 +364,13 @@ class _SwitchRow extends StatelessWidget {
       child: InkWell(
         onTap: () => onChanged(!value),
         child: _Line(
-          child: Row(children: [Expanded(child: words), const SizedBox(width: 12), toggle]),
+          child: Row(
+            children: [
+              Expanded(child: words),
+              const SizedBox(width: 12),
+              toggle,
+            ],
+          ),
         ),
       ),
     );

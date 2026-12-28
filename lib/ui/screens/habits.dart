@@ -91,10 +91,15 @@ class _Row extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 68),
       padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
-          HabitDisc(icon: habit.icon, color: archived ? c.edge : Color(habit.color)),
+          HabitDisc(
+            icon: habit.icon,
+            color: archived ? HbColors.light.inkMuted : Color(habit.color),
+          ),
           const SizedBox(width: 13),
           Expanded(
             child: Column(

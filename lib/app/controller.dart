@@ -117,10 +117,12 @@ class AppController extends ChangeNotifier {
   }
 
   List<Habit> get activeHabits => [
-    for (final h in _plan.habits) if (!_plan.isArchived(h.id, today)) h,
+    for (final h in _plan.habits)
+      if (!_plan.isArchived(h.id, today)) h,
   ];
   List<Habit> get archivedHabits => [
-    for (final h in _plan.habits) if (_plan.isArchived(h.id, today)) h,
+    for (final h in _plan.habits)
+      if (_plan.isArchived(h.id, today)) h,
   ];
 
   /// With [inBackground], only the records are loaded: no greeting is worked out, nothing
@@ -181,12 +183,7 @@ class AppController extends ChangeNotifier {
       final before = _ledger.days.values.where((r) => r.day >= last && r.day < today);
       final missed = [
         for (final r in before)
-          if (const {
-            DayStatus.partial,
-            DayStatus.missed,
-            DayStatus.shielded,
-          }.contains(r.status))
-            r,
+          if (const {DayStatus.partial, DayStatus.missed, DayStatus.shielded}.contains(r.status)) r,
       ];
       if (missed.isNotEmpty) {
         _welcome = Welcome(
@@ -289,9 +286,7 @@ class AppController extends ChangeNotifier {
   }
 
   ScheduleVersion _scheduleFrom(String habitId, int weekdays, {bool active = true}) {
-    final old = _data.schedules
-        .where((s) => s.habitId == habitId && s.from == today)
-        .firstOrNull;
+    final old = _data.schedules.where((s) => s.habitId == habitId && s.from == today).firstOrNull;
     return ScheduleVersion(
       habitId: habitId,
       from: today,
@@ -359,8 +354,7 @@ class AppController extends ChangeNotifier {
     );
   }
 
-  int _daysOf(String id) =>
-      _plan.versionOn(id, today)?.weekdays ?? ScheduleVersion.everyDay;
+  int _daysOf(String id) => _plan.versionOn(id, today)?.weekdays ?? ScheduleVersion.everyDay;
 
   Future<void> archive(String id) {
     _refreshDate();
@@ -374,9 +368,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> delete(String id) {
     final old = habit(id)!;
-    return _save(
-      Changes(habits: [old.copyWith(deleted: true, updatedAt: _stamp(old.updatedAt))]),
-    );
+    return _save(Changes(habits: [old.copyWith(deleted: true, updatedAt: _stamp(old.updatedAt))]));
   }
 
   void _refreshDate() {
@@ -405,11 +397,8 @@ class AppController extends ChangeNotifier {
   bool needsChoice(Snapshot incoming) => !_data.isEmpty && !incoming.isEmpty;
 
   /// How many leaves the combined history would have.
-  int combinedPoints(Snapshot other) => Ledger.build(
-    mergeSnapshots(_data, other, treeId: other.treeId),
-    today,
-    rules: rules,
-  ).points;
+  int combinedPoints(Snapshot other) =>
+      Ledger.build(mergeSnapshots(_data, other, treeId: other.treeId), today, rules: rules).points;
 
   Future<void> _replaceWith(Snapshot next) async {
     await _inOrder(() => store.replaceAll(next));
@@ -483,11 +472,10 @@ class AppController extends ChangeNotifier {
 
   /// Brings this phone and the cloud copy together. Never throws: a failed sync leaves
   /// this phone untouched and is tried again later.
-  Future<void> sync() =>
-      _syncRunning ??= _sync().whenComplete(() {
-        _syncRunning = null;
-        if (!_disposed) notifyListeners();
-      });
+  Future<void> sync() => _syncRunning ??= _sync().whenComplete(() {
+    _syncRunning = null;
+    if (!_disposed) notifyListeners();
+  });
 
   Future<void> _sync() async {
     final email = _settings.account;
@@ -501,10 +489,12 @@ class AppController extends ChangeNotifier {
       if (_settings.account != email) return;
       final Snapshot? remote = found.isEmpty
           ? null
-          : found.skip(1).fold<Snapshot>(
-              found.first,
-              (a, b) => mergeSnapshots(a, b, treeId: found.first.treeId),
-            );
+          : found
+                .skip(1)
+                .fold<Snapshot>(
+                  found.first,
+                  (a, b) => mergeSnapshots(a, b, treeId: found.first.treeId),
+                );
       if (remote != null && remote.treeId != _data.treeId && needsChoice(remote)) {
         _cloudConflict = remote;
         return;
@@ -517,9 +507,7 @@ class AppController extends ChangeNotifier {
       }
       if (_settings.account != email) return;
       _syncFailed = false;
-      await _putSettings(
-        _settings.copyWith(lastSynced: () => _clock().millisecondsSinceEpoch),
-      );
+      await _putSettings(_settings.copyWith(lastSynced: () => _clock().millisecondsSinceEpoch));
     } catch (e) {
       debugPrint('Sync failed: $e');
       _syncFailed = true;

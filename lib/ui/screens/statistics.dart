@@ -127,7 +127,9 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => MergeSemantics(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 9),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.hb.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.hb.line)),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,

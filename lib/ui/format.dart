@@ -43,10 +43,15 @@ extension FormatContext on BuildContext {
 
   /// Every day, every day but one, or the days by name.
   String daysText(int weekdays) {
-    final on = [for (var i = 0; i < 7; i++) if (weekdays & (1 << i) != 0) i];
+    final on = [
+      for (var i = 0; i < 7; i++)
+        if (weekdays & (1 << i) != 0) i,
+    ];
     if (on.length == 7) return l.everyDay;
     if (on.length == 6) {
-      return l.everyDayBut(weekdayLong([for (var i = 0; i < 7; i++) i].firstWhere((i) => !on.contains(i))));
+      return l.everyDayBut(
+        weekdayLong([for (var i = 0; i < 7; i++) i].firstWhere((i) => !on.contains(i))),
+      );
     }
     return on.map(weekdayShort).join(', ');
   }

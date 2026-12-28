@@ -37,9 +37,7 @@ List<WidgetDay> planWidget(Snapshot data, Day today, {Rules rules = Rules.standa
           day: day,
           points: ledger.points,
           stage: ledger.stage,
-          habits: [
-            for (final id in record.scheduled) (byId[id]!, record.done.contains(id)),
-          ],
+          habits: [for (final id in record.scheduled) (byId[id]!, record.done.contains(id))],
         );
       }(),
   ];

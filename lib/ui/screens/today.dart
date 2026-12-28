@@ -161,7 +161,11 @@ class _Sheet extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        none ? l.noHabitsBody : rest ? l.restTodayBody : _message(context, app),
+                        none
+                            ? l.noHabitsBody
+                            : rest
+                            ? l.restTodayBody
+                            : _message(context, app),
                         style: text(16, height: 1.45, color: c.inkMuted),
                       ),
                     ],
@@ -259,7 +263,9 @@ class _HabitRow extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 58),
             padding: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.line)),
+            ),
             child: Row(
               children: [
                 HabitDisc(icon: habit.icon, color: Color(habit.color), size: 38),

@@ -6,6 +6,7 @@ import '../../app/controller.dart';
 import '../../domain/day.dart';
 import '../../domain/models.dart';
 import '../../domain/snapshot_codec.dart';
+import '../../services/safety_copies.dart';
 import '../account.dart';
 import '../format.dart';
 import '../scope.dart';
@@ -23,13 +24,13 @@ class ImportScreen extends StatefulWidget {
 }
 
 class _ImportScreenState extends State<ImportScreen> {
-  Future<List<File>>? _copies;
+  Future<List<(File, Snapshot, DateTime)>>? _copies;
   bool _busy = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _copies ??= context.app.copies.list();
+    _copies ??= _readCopies(context.app.copies);
   }
 
   Future<void> _bringIn(Future<String?> Function() read) async {
@@ -122,13 +123,12 @@ class _ImportScreenState extends State<ImportScreen> {
                   FutureBuilder(
                     future: _copies,
                     builder: (context, found) {
-                      final files = found.data ?? const <File>[];
+                      final files = found.data;
+                      if (files == null) return const SizedBox();
                       if (files.isEmpty) {
                         return Text(l.savedCopiesNone, style: text(16, color: c.inkMuted));
                       }
-                      return Column(
-                        children: [for (final file in files) _copyRow(context, file)],
-                      );
+                      return Column(children: [for (final copy in files) _copyRow(context, copy)]);
                     },
                   ),
                 ],
@@ -140,53 +140,52 @@ class _ImportScreenState extends State<ImportScreen> {
     );
   }
 
-  Widget _copyRow(BuildContext context, File file) {
+  Widget _copyRow(BuildContext context, (File, Snapshot, DateTime) copy) {
     final l = context.l;
-    return FutureBuilder(
-      future: _read(file),
-      builder: (context, read) {
-        final (Snapshot data, DateTime at)? copy = read.data;
-        if (copy == null) return const SizedBox(height: 60);
-        final fromPhone = file.path.endsWith('-phone.json');
-        final minutes = copy.$2.hour * 60 + copy.$2.minute;
-        return InkWell(
-          onTap: () => _bringIn(file.readAsString),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 60),
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.hb.line))),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${context.fullDay(Day.of(copy.$2))}, ${context.clock(minutes)}',
-                        style: text(17, weight: 500, height: 1.32),
-                      ),
-                      Text(
-                        '${fromPhone ? l.thisPhone : l.backupFile}: ${treeSummary(context, copy.$1)}',
-                        style: text(15, height: 1.32, color: context.hb.inkMuted),
-                      ),
-                    ],
+    final (file, data, at) = copy;
+    final fromPhone = file.path.endsWith('-phone.json');
+    final minutes = at.hour * 60 + at.minute;
+    return InkWell(
+      onTap: () => _bringIn(file.readAsString),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: context.hb.line)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${context.fullDay(Day.of(at))}, ${context.clock(minutes)}',
+                    style: text(17, weight: 500, height: 1.32),
                   ),
-                ),
-                HbIcon('forward', size: 20, color: context.hb.inkMuted),
-              ],
+                  Text(
+                    '${fromPhone ? l.thisPhone : l.backupFile}: ${treeSummary(context, data)}',
+                    style: text(15, height: 1.32, color: context.hb.inkMuted),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+            HbIcon('forward', size: 20, color: context.hb.inkMuted),
+          ],
+        ),
+      ),
     );
   }
 
-  Future<(Snapshot, DateTime)?> _read(File file) async {
-    try {
-      return (decodeSnapshot(await file.readAsString()), await file.lastModified());
-    } catch (e) {
-      debugPrint('Unreadable copy: $e');
-      return null;
+  static Future<List<(File, Snapshot, DateTime)>> _readCopies(SafetyCopies copies) async {
+    final out = <(File, Snapshot, DateTime)>[];
+    for (final file in await copies.list()) {
+      try {
+        out.add((file, decodeSnapshot(await file.readAsString()), await file.lastModified()));
+      } catch (e) {
+        debugPrint('Unreadable copy: $e');
+      }
     }
+    return out;
   }
 }

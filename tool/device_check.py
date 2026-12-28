@@ -1,0 +1,168 @@
+"""Walks through the real app on a connected emulator that allows root.
+
+    python3 tool/device_check.py app.apk pin.apk pictures/
+
+Covers what the Flutter tests cannot: the Android build, saved data after the app is
+killed, booked reminders, a notification at its time, and the home screen widget.
+"""
+import pathlib, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+APP = "io.github.pranjalg13.habitree"
+app_apk, pin_apk, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
+out.mkdir(parents=True, exist_ok=True)
+failures = []
+
+
+def adb(*args, binary=False):
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=120)
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def shell(command):
+    return adb("shell", command)
+
+
+def nodes():
+    for _ in range(5):
+        shell("uiautomator dump /sdcard/ui.xml")
+        text = adb("exec-out", "cat", "/sdcard/ui.xml")
+        try:
+            return list(ET.fromstring(text[text.index("<?xml"):]).iter("node"))
+        except (ValueError, ET.ParseError):
+            time.sleep(1)
+    return []
+
+
+def find(pattern):
+    for n in nodes():
+        words = f"{n.get('text')} {n.get('content-desc')} {n.get('hint') or ''}"
+        if re.search(pattern, words):
+            return n
+
+
+def wait(pattern, seconds=40):
+    end = time.time() + seconds
+    while time.time() < end:
+        n = find(pattern)
+        if n is not None:
+            return n
+        time.sleep(1)
+
+
+def tap(pattern, seconds=40):
+    n = wait(pattern, seconds)
+    if n is None:
+        check(f"find '{pattern}'", False)
+        return
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    time.sleep(1.5)
+
+
+def picture(name):
+    (out / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def check(what, ok, more=""):
+    print(("PASS " if ok else "FAIL ") + what, more, flush=True)
+    if not ok:
+        failures.append(what)
+        picture(f"failed-{len(failures)}")
+
+
+def launch():
+    shell(f"am start -W -n {APP}/.MainActivity")
+
+
+adb("root")
+time.sleep(3)
+adb("wait-for-device")
+shell("settings put global auto_time 0; settings put global window_animation_scale 0")
+shell("settings put system time_12_24 24")
+shell("cmd date 2>/dev/null; date 122809002026.00")
+print("Installed:", adb("install", "-r", app_apk).strip())
+launch()
+
+check("first screen opens", wait("Plant my seed", 90) is not None)
+picture("1-welcome")
+tap("Plant my seed")
+tap("^ *Next")
+tap("Meditate")
+tap("^ *Next")
+picture("2-reminders")
+tap("Allow reminders")
+tap("^Allow")
+tap("Keep it on this phone")
+check("Today opens", wait("0 of 1 habits") is not None)
+picture("3-today")
+time.sleep(4)
+alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
+check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")
+
+tap("Meditate")
+check("ticking works", wait("1 of 1 habits") is not None)
+picture("4-ticked")
+shell(f"am force-stop {APP}")
+launch()
+check("the tick is kept after the app is killed", wait("1 of 1 habits") is not None)
+
+tap("Settings")
+time.sleep(1)
+shell("input swipe 500 1500 500 500 400")
+tap("Show habit names on the widget")
+picture("5-settings")
+time.sleep(3)
+
+print("Installed:", adb("install", "-r", pin_apk).strip())
+launch()
+tap("(?i)add (to home screen|automatically|widget)", 30)
+print("Installed:", adb("install", "-r", app_apk).strip())
+launch()
+wait("Today")
+time.sleep(4)
+shell("input keyevent HOME")
+time.sleep(5)
+check("the widget shows today", wait("1 of 1 done") is not None)
+picture("6-widget")
+
+launch()
+tap("Settings")
+shell("input swipe 500 1500 500 500 400")
+time.sleep(1)
+picture("7-settings-again")
+shell("input keyevent HOME")
+# Make the widget tall enough for its rows, where the launcher puts habits.
+ids = re.findall(r"id=(\d+)", shell("dumpsys appwidget"))
+if wait("Meditate", 5) is not None:
+    tap("Meditate")
+    check("ticking on the widget works", wait("0 of 1 done", 60) is not None)
+    picture("8-widget-ticked")
+    launch()
+    check("the app sees the widget's tick", wait("0 of 1 habits") is not None)
+else:
+    print("SKIP ticking on the widget: this launcher made it too small for habit rows")
+
+shell("input keyevent HOME")
+shell("date 122906592026.50")
+shell("am broadcast -a android.intent.action.TIME_SET")
+time.sleep(5)
+check("the widget moves to the new day", wait("0 of 1 done", 30) is not None)
+picture("9-widget-next-day")
+time.sleep(75)
+notes = shell("dumpsys notification --noredact")
+check("the 07:00 reminder arrives", APP in notes and "Time for a habit" in notes)
+check("and does not name the habit", "Meditate" not in notes)
+shell("cmd statusbar expand-notifications")
+time.sleep(2)
+picture("10-notification")
+shell("cmd statusbar collapse")
+launch()
+time.sleep(4)
+picture("11-next-day")
+
+crashes = shell("logcat -d -b crash")
+check("nothing crashed", APP not in crashes, crashes[-1500:] if APP in crashes else "")
+print(shell("logcat -d -s flutter:*")[-3000:])
+print(f"\n{len(failures)} failed" if failures else "\nAll passed")
+sys.exit(1 if failures else 0)

@@ -76,10 +76,7 @@ class LeafPips extends StatelessWidget {
         for (var i = 0; i < total; i++)
           CustomPaint(
             size: Size.square(size),
-            painter: _PipPainter(
-              i < done ? context.hb.primary : context.hb.edge,
-              filled: i < done,
-            ),
+            painter: _PipPainter(i < done ? context.hb.primary : context.hb.edge, filled: i < done),
           ),
       ],
     ),

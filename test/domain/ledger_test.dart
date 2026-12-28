@@ -86,13 +86,18 @@ void main() {
 
     test('stage boundaries', () {
       const r = Rules.standard;
-      expect(
-        [0, 1, 14, 15, 59, 60, 149, 150, 364, 365].map(r.stageFor),
-        [
-          Stage.seed, Stage.sprout, Stage.sprout, Stage.seedling, Stage.seedling,
-          Stage.sapling, Stage.sapling, Stage.youngTree, Stage.youngTree, Stage.matureTree,
-        ],
-      );
+      expect([0, 1, 14, 15, 59, 60, 149, 150, 364, 365].map(r.stageFor), [
+        Stage.seed,
+        Stage.sprout,
+        Stage.sprout,
+        Stage.seedling,
+        Stage.seedling,
+        Stage.sapling,
+        Stage.sapling,
+        Stage.youngTree,
+        Stage.youngTree,
+        Stage.matureTree,
+      ]);
     });
   });
 
@@ -284,9 +289,9 @@ void main() {
 
   test('matches the design\'s sample history on every one of its 176 days', () {
     // The fixture comes from a separate Python version of the rules.
-    final fixture =
-        jsonDecode(File('test/domain/rules_fixture.json').readAsStringSync())
-            as Map<String, Object?>;
+    final fixture = jsonDecode(
+      File('test/domain/rules_fixture.json').readAsStringSync(),
+    ) as Map<String, Object?>;
     final incomplete = (fixture['incomplete']! as Map<String, Object?>).map(
       (k, v) => MapEntry(dayFromText(k), v! as int),
     );

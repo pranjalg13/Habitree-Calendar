@@ -14,18 +14,15 @@ const Map<String, String> _paths = {
   'forward': 'M9 5l7 7-7 7',
   'dots': 'M12 5.5v.01M12 12v.01M12 18.5v.01',
   'walk': 'M4 16.5c3 0 3-2 3-5.5l4 1.5c1 2.5 3 3 6 3.5 2.5.5 3 1.5 3 3H4zM11 12.5l1.5-2',
-  'book':
-      'M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13.5c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5V20',
+  'book': 'M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13.5c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5V20',
   'calm':
       'M12 5.5a2 2 0 1 0 .01 0M12 10v5M4 19c3 0 5-1.5 8-4 3 2.5 5 4 8 4M12 10.5L7 14.5M12 10.5l5 4',
-  'cup':
-      'M5 9h12v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 10.5h1.5a2.2 2.2 0 0 1 0 4.5H17M9 3.5v2.5M13 3.5v2.5',
+  'cup': 'M5 9h12v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 10.5h1.5a2.2 2.2 0 0 1 0 4.5H17M9 3.5v2.5M13 3.5v2.5',
   'gym': 'M3.5 10v4M6.5 7.5v9M17.5 7.5v9M20.5 10v4M6.5 12h11',
   'water': 'M12 3.5c3.5 4.2 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2-5.8 5.5-10z',
   'music': 'M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-.01-.1M19 15.5a2.5 2.5 0 1 1-.01-.1',
   'phone': 'M7 3.5h10v17H7zM11 17.5h2',
-  'cloud':
-      'M7.5 18.5a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17.7 11a3.8 3.8 0 0 1-.7 7.5z',
+  'cloud': 'M7.5 18.5a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17.7 11a3.8 3.8 0 0 1-.7 7.5z',
 };
 
 const shieldPath = 'M12 3.5l7.5 2.8v5.2c0 4.6-3 7.6-7.5 9.3-4.5-1.7-7.5-4.7-7.5-9.3V6.3z';
@@ -110,7 +107,9 @@ class HbIcon extends StatelessWidget {
       size: Size.square(size),
       painter: _IconPainter(
         _paths[name] ?? _paths['leaf']!,
-        color ?? DefaultTextStyle.of(context).style.color ?? Theme.of(context).colorScheme.onSurface,
+        color ??
+            DefaultTextStyle.of(context).style.color ??
+            Theme.of(context).colorScheme.onSurface,
         stroke,
       ),
     );
@@ -141,8 +140,7 @@ class _IconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_IconPainter old) =>
-      old.d != d || old.color != color || old.stroke != stroke;
+  bool shouldRepaint(_IconPainter old) => old.d != d || old.color != color || old.stroke != stroke;
 }
 
 /// A habit's icon in white on its own color.

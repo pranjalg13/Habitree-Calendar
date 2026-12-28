@@ -26,10 +26,9 @@ void main() {
   test('skips times that have passed, the current minute included', () {
     final b = Book()..habit('a', d(6, 1), reminder: 7 * 60);
     expect(on(planNotices(b.data, at(6, 1, 6, 59), all), d(6, 1)).length, 2);
-    expect(
-      on(planNotices(b.data, at(6, 1, 7), all), d(6, 1)).map((n) => n.kind),
-      [NoticeKind.evening],
-    );
+    expect(on(planNotices(b.data, at(6, 1, 7), all), d(6, 1)).map((n) => n.kind), [
+      NoticeKind.evening,
+    ]);
   });
 
   test('a ticked habit loses today\'s reminder but keeps tomorrow\'s', () {
@@ -58,9 +57,8 @@ void main() {
       ..habit('b', d(6, 1))
       ..tickRange('a', d(6, 1), d(6, 5))
       ..tickRange('b', d(6, 1), d(6, 5));
-    List<Notice> morning() => planNotices(b.data, at(6, 6, 9), all)
-        .where((n) => n.kind != NoticeKind.evening)
-        .toList();
+    List<Notice> morning() =>
+        planNotices(b.data, at(6, 6, 9), all).where((n) => n.kind != NoticeKind.evening).toList();
     expect(morning().single.kind, NoticeKind.missedDay);
     expect((morning().single.day, morning().single.count), (d(6, 7), 4));
     b.tick('a', d(6, 6));
@@ -73,8 +71,11 @@ void main() {
     final b = Book()
       ..habit('a', d(6, 1))
       ..tickRange('a', d(6, 1), d(6, 30));
-    final note = planNotices(b.data, at(7, 1, 9), all)
-        .singleWhere((n) => n.kind == NoticeKind.shieldUsed);
+    final note = planNotices(
+      b.data,
+      at(7, 1, 9),
+      all,
+    ).singleWhere((n) => n.kind == NoticeKind.shieldUsed);
     expect((note.day, note.count), (d(7, 2), 30));
   });
 
@@ -82,8 +83,11 @@ void main() {
     final b = Book()
       ..habit('a', d(6, 1))
       ..tickRange('a', d(6, 1), d(6, 19));
-    bool earned() => planNotices(b.data, at(6, 20, 9), all)
-        .any((n) => n.kind == NoticeKind.shieldEarned && n.day == d(7, 1));
+    bool earned() => planNotices(
+      b.data,
+      at(6, 20, 9),
+      all,
+    ).any((n) => n.kind == NoticeKind.shieldEarned && n.day == d(7, 1));
     expect(earned(), isFalse);
     b.tick('a', d(6, 20));
     expect(earned(), isTrue);

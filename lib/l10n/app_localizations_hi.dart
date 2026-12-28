@@ -79,8 +79,7 @@ class L10nHi extends L10n {
   String get dayMissed => 'दिन छूट गया। एक पत्ती गिरी।';
 
   @override
-  String get dayMissedNoLeaf =>
-      'दिन पूरा नहीं हुआ। गिरने के लिए कोई पत्ती नहीं थी।';
+  String get dayMissedNoLeaf => 'दिन पूरा नहीं हुआ। गिरने के लिए कोई पत्ती नहीं थी।';
 
   @override
   String get dayShielded => 'कवच ने इस दिन को बचा लिया।';
@@ -152,15 +151,13 @@ class L10nHi extends L10n {
   String get ruleMissedTitle => 'कुछ या सभी छूट जाएँ';
 
   @override
-  String get ruleMissedBody =>
-      'एक पत्ती गिरती है। गिनती शून्य से नीचे नहीं जाती।';
+  String get ruleMissedBody => 'एक पत्ती गिरती है। गिनती शून्य से नीचे नहीं जाती।';
 
   @override
   String get ruleShieldTitle => 'दिन छूटे और कवच आपके पास हो';
 
   @override
-  String get ruleShieldBody =>
-      'कवच अपने आप लग जाता है। पत्ती नहीं गिरती और सिलसिला बना रहता है।';
+  String get ruleShieldBody => 'कवच अपने आप लग जाता है। पत्ती नहीं गिरती और सिलसिला बना रहता है।';
 
   @override
   String get ruleRestTitle => 'कोई आदत तय न हो';
@@ -283,8 +280,7 @@ class L10nHi extends L10n {
   String get rulesTitle => 'एक दिन, एक पत्ती।';
 
   @override
-  String get rulesBody =>
-      'बस इतनी सी बात है। देखिए हर तरह के दिन में क्या होता है।';
+  String get rulesBody => 'बस इतनी सी बात है। देखिए हर तरह के दिन में क्या होता है।';
 
   @override
   String get introDoneTitle => 'सब पूरा';
@@ -311,8 +307,7 @@ class L10nHi extends L10n {
   String get firstHabitTitle => 'शुरुआत किससे करेंगे?';
 
   @override
-  String get firstHabitBody =>
-      'एक छोटी सी चीज़ काफ़ी है। बाद में और जोड़ सकते हैं।';
+  String get firstHabitBody => 'एक छोटी सी चीज़ काफ़ी है। बाद में और जोड़ सकते हैं।';
 
   @override
   String get remindMeAt => 'याद दिलाएँ';
@@ -330,8 +325,7 @@ class L10nHi extends L10n {
   String get suggestSugar => 'चाय में चीनी नहीं';
 
   @override
-  String get remindersBody =>
-      'अब Android आपसे अनुमति माँगेगा। रिमाइंडर ऐसा दिखता है:';
+  String get remindersBody => 'अब Android आपसे अनुमति माँगेगा। रिमाइंडर ऐसा दिखता है:';
 
   @override
   String get remindersPrivacy =>
@@ -347,8 +341,7 @@ class L10nHi extends L10n {
   String get accountTitle => 'खाते की ज़रूरत नहीं है।';
 
   @override
-  String get accountBody =>
-      'Habitree इसी फ़ोन पर पूरा काम करता है, बिना इंटरनेट भी।';
+  String get accountBody => 'Habitree इसी फ़ोन पर पूरा काम करता है, बिना इंटरनेट भी।';
 
   @override
   String get onThisPhone => 'इसी फ़ोन पर';
@@ -361,8 +354,7 @@ class L10nHi extends L10n {
   String get withGoogle => 'Google पर बैकअप';
 
   @override
-  String get withGoogleBody =>
-      'क्लाउड में एक कॉपी रखता है और बाकी फ़ोन से जोड़ता है।';
+  String get withGoogleBody => 'क्लाउड में एक कॉपी रखता है और बाकी फ़ोन से जोड़ता है।';
 
   @override
   String get keepOnPhone => 'इसी फ़ोन पर रखें';
@@ -383,8 +375,7 @@ class L10nHi extends L10n {
   String get syncing => 'सिंक हो रहा है…';
 
   @override
-  String get syncFailed =>
-      'सिंक नहीं हो पाया। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
+  String get syncFailed => 'सिंक नहीं हो पाया। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
 
   @override
   String get syncNow => 'अभी सिंक करें';
@@ -399,8 +390,7 @@ class L10nHi extends L10n {
   String get signInFailed => 'Google साइन-इन पूरा नहीं हुआ। कुछ नहीं बदला।';
 
   @override
-  String get signInNotSetUp =>
-      'ऐप के इस संस्करण में Google साइन-इन चालू नहीं है।';
+  String get signInNotSetUp => 'ऐप के इस संस्करण में Google साइन-इन चालू नहीं है।';
 
   @override
   String get language => 'भाषा';
@@ -433,12 +423,10 @@ class L10nHi extends L10n {
   String get namesInNotifications => 'सूचनाओं में आदतों के नाम दिखाएँ';
 
   @override
-  String get namesInNotificationsOff =>
-      'बंद है, इसलिए नाम लॉक स्क्रीन पर नहीं दिखेंगे';
+  String get namesInNotificationsOff => 'बंद है, इसलिए नाम लॉक स्क्रीन पर नहीं दिखेंगे';
 
   @override
-  String get namesInNotificationsOn =>
-      'चालू है, इसलिए नाम लॉक स्क्रीन पर दिख सकते हैं';
+  String get namesInNotificationsOn => 'चालू है, इसलिए नाम लॉक स्क्रीन पर दिख सकते हैं';
 
   @override
   String get namesOnWidget => 'विजेट पर आदतों के नाम दिखाएँ';
@@ -447,8 +435,7 @@ class L10nHi extends L10n {
   String get namesOnWidgetOff => 'बंद है, इसलिए विजेट पर सिर्फ़ गिनती दिखेगी';
 
   @override
-  String get namesOnWidgetOn =>
-      'चालू है, इसलिए विजेट से भी आदत पूरी कर सकते हैं';
+  String get namesOnWidgetOn => 'चालू है, इसलिए विजेट से भी आदत पूरी कर सकते हैं';
 
   @override
   String get yourTreeAndData => 'आपका पेड़ और डेटा';
@@ -475,8 +462,7 @@ class L10nHi extends L10n {
   String get importData => 'फ़ाइल से इंपोर्ट करें';
 
   @override
-  String get importBadFile =>
-      'यह Habitree का बैकअप नहीं है या फ़ाइल ख़राब है। कुछ नहीं बदला।';
+  String get importBadFile => 'यह Habitree का बैकअप नहीं है या फ़ाइल ख़राब है। कुछ नहीं बदला।';
 
   @override
   String get importNewer =>
@@ -492,8 +478,7 @@ class L10nHi extends L10n {
   String get savedCopies => 'इस फ़ोन में सेव कॉपियाँ';
 
   @override
-  String get savedCopiesNone =>
-      'कुछ भी बदलने या जोड़ने से पहले Habitree यहाँ एक कॉपी सेव करता है।';
+  String get savedCopiesNone => 'कुछ भी बदलने या जोड़ने से पहले Habitree यहाँ एक कॉपी सेव करता है।';
 
   @override
   String get mergeTitle => 'क्या रखना है, चुनें';
@@ -525,8 +510,7 @@ class L10nHi extends L10n {
   String get useBackup => 'बैकअप रखें';
 
   @override
-  String get mergeSafety =>
-      'हम पहले दोनों पेड़ों की फ़ाइल सेव करते हैं, ताकि आप वापस जा सकें।';
+  String get mergeSafety => 'हम पहले दोनों पेड़ों की फ़ाइल सेव करते हैं, ताकि आप वापस जा सकें।';
 
   @override
   String get awayTitle => 'आपको फिर देखकर अच्छा लगा।';
@@ -535,8 +519,7 @@ class L10nHi extends L10n {
   String get saveFailed => 'यह सेव नहीं हुआ। फिर कोशिश करें।';
 
   @override
-  String get loadFailed =>
-      'Habitree आपका डेटा नहीं खोल पाया। उसमें कोई बदलाव नहीं हुआ है।';
+  String get loadFailed => 'Habitree आपका डेटा नहीं खोल पाया। उसमें कोई बदलाव नहीं हुआ है।';
 
   @override
   String get tryAgain => 'फिर कोशिश करें';
@@ -581,8 +564,7 @@ class L10nHi extends L10n {
   String get restToday => 'आज आराम का दिन है';
 
   @override
-  String get restTodayBody =>
-      'आज कोई आदत तय नहीं है। आपका पेड़ और सिलसिला वैसे ही रहेंगे।';
+  String get restTodayBody => 'आज कोई आदत तय नहीं है। आपका पेड़ और सिलसिला वैसे ही रहेंगे।';
 
   @override
   String get msgFresh => 'नया दिन है। जो सबसे आसान लगे, उससे शुरू करें।';
@@ -852,16 +834,14 @@ class L10nHi extends L10n {
   }
 
   @override
-  String get missNoLeafBody =>
-      'कल का दिन पूरा नहीं हुआ, पर गिरने के लिए कोई पत्ती नहीं थी।';
+  String get missNoLeafBody => 'कल का दिन पूरा नहीं हुआ, पर गिरने के लिए कोई पत्ती नहीं थी।';
 
   @override
   String newStreak(int best) {
     String _temp0 = intl.Intl.pluralLogic(
       best,
       locale: localeName,
-      other:
-          'नया सिलसिला आज से शुरू हो सकता है। आपका सबसे लंबा सिलसिला, $best दिन, दर्ज रहेगा।',
+      other: 'नया सिलसिला आज से शुरू हो सकता है। आपका सबसे लंबा सिलसिला, $best दिन, दर्ज रहेगा।',
       zero: 'नया सिलसिला आज से शुरू हो सकता है।',
     );
     return '$_temp0';
@@ -881,8 +861,7 @@ class L10nHi extends L10n {
       count,
       locale: localeName,
       other: 'आपके पास $count कवच बचे हैं।',
-      zero:
-          'यह आपका आख़िरी कवच था। अगला पाने के लिए महीने में $days दिन पूरे करें।',
+      zero: 'यह आपका आख़िरी कवच था। अगला पाने के लिए महीने में $days दिन पूरे करें।',
     );
     return '$_temp0';
   }

@@ -14,9 +14,9 @@ void main() {
   });
 
   test('draws the same trees as the design, leaf by leaf', () {
-    final fixture =
-        jsonDecode(File('test/domain/tree_fixture.json').readAsStringSync())
-            as Map<String, Object?>;
+    final fixture = jsonDecode(
+      File('test/domain/tree_fixture.json').readAsStringSync(),
+    ) as Map<String, Object?>;
     fixture.forEach((count, value) {
       final expected = value! as Map<String, Object?>;
       final shape = TreeShape.withLeaves(int.parse(count));

@@ -21,10 +21,7 @@ import '../l10n/app_localizations.dart';
   NoticeKind.evening => (title: l.noticeEveningTitle(n.count), body: l.noticeEveningBody),
   NoticeKind.partialDay ||
   NoticeKind.missedDay => (title: l.noticeMissedTitle, body: l.noticeLeafBody(n.count)),
-  NoticeKind.shieldUsed => (
-    title: l.noticeShieldUsedTitle,
-    body: l.noticeShieldUsedBody(n.count),
-  ),
+  NoticeKind.shieldUsed => (title: l.noticeShieldUsedTitle, body: l.noticeShieldUsedBody(n.count)),
   NoticeKind.shieldEarned => (
     title: l.noticeShieldEarnedTitle,
     body: l.noticeShieldEarnedBody(shieldDays),
@@ -33,7 +30,11 @@ import '../l10n/app_localizations.dart';
 
 abstract interface class Reminders {
   /// Makes the phone's waiting notifications match [plan] exactly.
-  Future<void> book(List<Notice> plan, ({String title, String body}) Function(Notice) words, L10n l);
+  Future<void> book(
+    List<Notice> plan,
+    ({String title, String body}) Function(Notice) words,
+    L10n l,
+  );
 
   /// Forgets what was booked, because the widget may have changed it meanwhile.
   void forget();
@@ -48,8 +49,8 @@ class LocalReminders implements Reminders {
   /// What this process has booked, by id. Null until the first booking.
   Map<int, String>? _booked;
 
-  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   Future<void> _prepare() => _ready ??= () async {
     tz_data.initializeTimeZones();
@@ -108,7 +109,12 @@ class LocalReminders implements Reminders {
       if (booked?[id] == signature) continue;
       // Built from the wall clock, so 07:00 stays 07:00 across daylight saving.
       final at = tz.TZDateTime(
-        zone, n.day.year, n.day.month, n.day.dayOfMonth, n.minutes ~/ 60, n.minutes % 60,
+        zone,
+        n.day.year,
+        n.day.month,
+        n.day.dayOfMonth,
+        n.minutes ~/ 60,
+        n.minutes % 60,
       );
       if (!at.isAfter(now)) continue;
       final w = words(n);

@@ -245,11 +245,7 @@ class _NavBar extends StatelessWidget {
                                   color: i == tab ? c.primarySoft : null,
                                   borderRadius: BorderRadius.circular(16),
                                 ),
-                                child: HbIcon(
-                                  icon,
-                                  size: 22,
-                                  color: i == tab ? c.ink : c.inkMuted,
-                                ),
+                                child: HbIcon(icon, size: 22, color: i == tab ? c.ink : c.inkMuted),
                               ),
                               const SizedBox(height: 2),
                               FittedBox(

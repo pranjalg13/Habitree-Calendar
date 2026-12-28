@@ -67,13 +67,7 @@ class FakeFiles implements Files {
 }
 
 const sampleNames = ['Morning walk', 'Meditate', 'No sugar in tea', 'Gym', 'Read 10 pages'];
-const sampleNamesHindi = [
-  'सुबह की सैर',
-  'ध्यान',
-  'चाय में चीनी नहीं',
-  'जिम',
-  '10 पन्ने पढ़ना',
-];
+const sampleNamesHindi = ['सुबह की सैर', 'ध्यान', 'चाय में चीनी नहीं', 'जिम', '10 पन्ने पढ़ना'];
 
 /// The person in the design: five habits since 6 July 2026, with [doneToday] of them
 /// done on [today]. The missed days come from the same file as the rules test.
@@ -105,9 +99,7 @@ Snapshot sampleData({
         updatedAt: 1,
       ),
     if (archived)
-      const Habit(
-        id: 'old', name: 'Learn guitar', icon: 'music', position: 9, updatedAt: 1,
-      ),
+      const Habit(id: 'old', name: 'Learn guitar', icon: 'music', position: 9, updatedAt: 1),
   ];
   final schedules = [
     for (var i = 0; i < 5; i++)
@@ -122,8 +114,7 @@ Snapshot sampleData({
       ),
   ];
   final fixture =
-      jsonDecode(File('test/domain/rules_fixture.json').readAsStringSync())
-          as Map<String, Object?>;
+      jsonDecode(File('test/domain/rules_fixture.json').readAsStringSync()) as Map<String, Object?>;
   final short = (fixture['incomplete']! as Map<String, Object?>).map(
     (k, v) => MapEntry(Day.of(DateTime.parse(k)), v! as int),
   );
@@ -134,9 +125,7 @@ Snapshot sampleData({
     schedules: schedules,
     completions: [
       for (var day = start; day <= now; day = day.next)
-        for (final id in plan.scheduledOn(day).take(
-          day == now ? doneToday : short[day] ?? 9,
-        ))
+        for (final id in plan.scheduledOn(day).take(day == now ? doneToday : short[day] ?? 9))
           Completion(habitId: id, day: day, done: true, updatedAt: 1),
     ],
   );
@@ -180,9 +169,7 @@ Future<Phone> launch(
     device = await Device.start(clock, cloud: cloud);
     if (data != null) await device.store.replaceAll(data);
     await device.store.saveSettings(
-      settings.lastOpened == null
-          ? settings.copyWith(lastOpened: Day.of(clock).number)
-          : settings,
+      settings.lastOpened == null ? settings.copyWith(lastOpened: Day.of(clock).number) : settings,
     );
     await device.reopen();
     await before?.call(device);
@@ -194,17 +181,25 @@ Future<Phone> launch(
     tester.platformDispatcher.clearAllTestValues();
   });
   await tester.pumpWidget(
-    HabitreeApp(app: device.app, reminders: reminders, files: files, home: home, widgetTaps: widgetTaps),
+    HabitreeApp(
+      app: device.app,
+      reminders: reminders,
+      files: files,
+      home: home,
+      widgetTaps: widgetTaps,
+    ),
   );
   await settle(tester);
   return Phone(device, reminders, files);
 }
 
+/// Each round lets one step of real work finish, and a save takes many steps.
 /// Lets real database and file work finish, then the animations.
 Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 3; i++) {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+  for (var i = 0; i < 60; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 3)));
     await tester.pump(const Duration(milliseconds: 16));
+    if (i >= 24 && find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
   await tester.pumpAndSettle();
 }

@@ -64,7 +64,10 @@ void main() {
   test('random histories: any order and any repeats give the same result', () {
     final random = Random(7);
     Snapshot some() {
-      final ids = [for (var i = 0; i < 4; i++) if (random.nextBool()) 'h$i'];
+      final ids = [
+        for (var i = 0; i < 4; i++)
+          if (random.nextBool()) 'h$i',
+      ];
       return Snapshot(
         treeId: 'tree',
         habits: [
@@ -146,7 +149,15 @@ void main() {
     Map<String, Object?> first(Map<String, Object?> j, String key) =>
         (j[key]! as List<Object?>).first! as Map<String, Object?>;
 
-    for (final text in ['', '{', '[]', 'null', '42', '{"format":"other"}', '{"format":"habitree"}']) {
+    for (final text in [
+      '',
+      '{',
+      '[]',
+      'null',
+      '42',
+      '{"format":"other"}',
+      '{"format":"habitree"}',
+    ]) {
       test('refuses "$text"', () {
         expect(() => decodeSnapshot(text), throwsA(isA<SnapshotFormatException>()));
       });

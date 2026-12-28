@@ -23,7 +23,9 @@ class FakeDrive {
         expect(r.url.queryParameters['spaces'], 'appDataFolder');
         return http.Response(
           jsonEncode({
-            'files': [for (final k in files.keys) {'id': k}],
+            'files': [
+              for (final k in files.keys) {'id': k},
+            ],
           }),
           200,
         );

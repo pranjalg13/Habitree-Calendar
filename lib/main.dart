@@ -43,9 +43,7 @@ Future<Store> _openStore({bool shared = true}) async {
 
 Future<AppController> _controller(Store store) async => AppController(
   store: store,
-  copies: SafetyCopies(
-    Directory(p.join((await getApplicationSupportDirectory()).path, 'copies')),
-  ),
+  copies: SafetyCopies(Directory(p.join((await getApplicationSupportDirectory()).path, 'copies'))),
   account: GoogleAccount(),
 );
 
@@ -100,9 +98,8 @@ class _StartState extends State<_Start> {
       app.onChanged = () => unawaited(outside.update());
       unawaited(outside.update());
       unawaited(
-        HomeWidget.registerInteractivityCallback(
-          onWidgetTick,
-        ).then((_) {}, onError: (Object e) => debugPrint('Widget ticks are off: $e')),
+        HomeWidget.registerInteractivityCallback(onWidgetTick)
+            .then((_) {}, onError: (Object e) => debugPrint('Widget ticks are off: $e')),
       );
       if (mounted) setState(() => _app = app);
     } catch (e, trace) {

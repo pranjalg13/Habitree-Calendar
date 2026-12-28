@@ -93,12 +93,7 @@ Snapshot decodeSnapshot(String text) {
     }
     final treeId = root['treeId'] as String;
     if (treeId.isEmpty) throw const SnapshotFormatException('No tree id');
-    return Snapshot(
-      treeId: treeId,
-      habits: habits,
-      schedules: schedules,
-      completions: completions,
-    );
+    return Snapshot(treeId: treeId, habits: habits, schedules: schedules, completions: completions);
   } on SnapshotFormatException {
     rethrow;
   } on FormatException catch (e) {

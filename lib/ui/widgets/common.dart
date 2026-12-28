@@ -93,11 +93,7 @@ class HbIconButton extends StatelessWidget {
     tooltip: label,
     onPressed: onPressed,
     constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-    icon: HbIcon(
-      icon,
-      stroke: stroke,
-      color: onPressed == null ? context.hb.line : context.hb.ink,
-    ),
+    icon: HbIcon(icon, stroke: stroke, color: onPressed == null ? context.hb.line : context.hb.ink),
   );
 }
 
@@ -131,10 +127,8 @@ class TabTitle extends StatelessWidget {
   final String title;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Text(title, style: display(28, weight: 700)),
-  );
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(title, style: display(28, weight: 700)));
 }
 
 class SectionTitle extends StatelessWidget {

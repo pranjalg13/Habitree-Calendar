@@ -39,14 +39,8 @@ class _MergeScreenState extends State<MergeScreen> {
     final mine = app.ledger.points;
     final theirs = Ledger.build(widget.incoming, app.today, rules: app.rules).points;
     final options = {
-      KeepChoice.combine: (
-        l.combineBoth,
-        l.combineBothBody(app.combinedPoints(widget.incoming)),
-      ),
-      KeepChoice.phone: (
-        l.useThisPhone,
-        cloud ? l.useThisPhoneCloud(mine) : l.useThisPhoneFile,
-      ),
+      KeepChoice.combine: (l.combineBoth, l.combineBothBody(app.combinedPoints(widget.incoming))),
+      KeepChoice.phone: (l.useThisPhone, cloud ? l.useThisPhoneCloud(mine) : l.useThisPhoneFile),
       KeepChoice.backup: (l.useBackup, l.useBackupBody(theirs)),
     };
     return Scaffold(
@@ -58,10 +52,7 @@ class _MergeScreenState extends State<MergeScreen> {
               child: FillScroll(
                 padding: const EdgeInsets.fromLTRB(22, 2, 22, 22),
                 bottom: [
-                  HbButton(
-                    options[_choice]!.$1,
-                    onPressed: () => Navigator.pop(context, _choice),
-                  ),
+                  HbButton(options[_choice]!.$1, onPressed: () => Navigator.pop(context, _choice)),
                 ],
                 children: [
                   Text(
@@ -92,10 +83,7 @@ class _MergeScreenState extends State<MergeScreen> {
                       onTap: () => setState(() => _choice = choice),
                     ),
                   const SizedBox(height: 7),
-                  Text(
-                    l.mergeSafety,
-                    style: text(15, color: context.hb.inkMuted),
-                  ),
+                  Text(l.mergeSafety, style: text(15, color: context.hb.inkMuted)),
                 ],
               ),
             ),
@@ -127,7 +115,13 @@ class _Side extends StatelessWidget {
               color: c.sky,
               child: Stack(
                 children: [
-                  Positioned(left: 0, right: 0, bottom: 0, height: 26, child: ColoredBox(color: c.hill)),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 26,
+                    child: ColoredBox(color: c.hill),
+                  ),
                   Positioned.fill(
                     top: 3,
                     child: Align(
@@ -154,12 +148,7 @@ class _Side extends StatelessWidget {
 }
 
 class _Option extends StatelessWidget {
-  const _Option({
-    required this.title,
-    required this.body,
-    required this.on,
-    required this.onTap,
-  });
+  const _Option({required this.title, required this.body, required this.on, required this.onTap});
   final String title;
   final String body;
   final bool on;
@@ -208,10 +197,7 @@ class _Option extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: text(17, weight: 700, height: 1.36)),
-                        Text(
-                          body,
-                          style: text(15, height: 1.36, color: on ? c.ink : c.inkMuted),
-                        ),
+                        Text(body, style: text(15, height: 1.36, color: on ? c.ink : c.inkMuted)),
                       ],
                     ),
                   ),

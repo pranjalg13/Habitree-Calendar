@@ -19,7 +19,10 @@ class FieldLabel extends StatelessWidget {
       style: text(15, weight: 700),
       children: [
         if (extra != null)
-          TextSpan(text: ' $extra', style: text(15, color: context.hb.inkMuted)),
+          TextSpan(
+            text: ' $extra',
+            style: text(15, color: context.hb.inkMuted),
+          ),
       ],
     ),
   );
@@ -27,7 +30,13 @@ class FieldLabel extends StatelessWidget {
 
 /// One of a few choices, filled when it is on.
 class ChoiceButton extends StatelessWidget {
-  const ChoiceButton(this.label, {super.key, required this.on, required this.onTap, this.size = 17});
+  const ChoiceButton(
+    this.label, {
+    super.key,
+    required this.on,
+    required this.onTap,
+    this.size = 17,
+  });
   final String label;
   final bool on;
   final VoidCallback onTap;
@@ -236,10 +245,7 @@ class _DayButton extends StatelessWidget {
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  letter,
-                  style: text(17, weight: 600, color: on ? c.onPrimary : c.ink),
-                ),
+                child: Text(letter, style: text(17, weight: 600, color: on ? c.onPrimary : c.ink)),
               ),
             ),
           ),
@@ -251,12 +257,7 @@ class _DayButton extends StatelessWidget {
 
 /// The reminder time in large figures. Tapping it opens the clock.
 class TimeButton extends StatelessWidget {
-  const TimeButton({
-    super.key,
-    required this.minutes,
-    required this.onChanged,
-    this.large = false,
-  });
+  const TimeButton({super.key, required this.minutes, required this.onChanged, this.large = false});
   final int minutes;
   final ValueChanged<int> onChanged;
   final bool large;

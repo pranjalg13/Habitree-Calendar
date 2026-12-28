@@ -157,8 +157,7 @@ class L10nEn extends L10n {
   String get ruleShieldTitle => 'Hold a shield when you miss';
 
   @override
-  String get ruleShieldBody =>
-      'It is used for you. No leaf falls and your streak stays.';
+  String get ruleShieldBody => 'It is used for you. No leaf falls and your streak stays.';
 
   @override
   String get ruleRestTitle => 'Have nothing scheduled';
@@ -281,8 +280,7 @@ class L10nEn extends L10n {
   String get rulesTitle => 'One day, one leaf.';
 
   @override
-  String get rulesBody =>
-      'That is the whole idea. Here is how each kind of day plays out.';
+  String get rulesBody => 'That is the whole idea. Here is how each kind of day plays out.';
 
   @override
   String get introDoneTitle => 'Everything done';
@@ -309,8 +307,7 @@ class L10nEn extends L10n {
   String get firstHabitTitle => 'What will you start with?';
 
   @override
-  String get firstHabitBody =>
-      'One small thing is plenty. You can add more later.';
+  String get firstHabitBody => 'One small thing is plenty. You can add more later.';
 
   @override
   String get remindMeAt => 'Remind me at';
@@ -358,8 +355,7 @@ class L10nEn extends L10n {
   String get withGoogle => 'Backed up with Google';
 
   @override
-  String get withGoogleBody =>
-      'Adds a cloud copy and syncs your other devices.';
+  String get withGoogleBody => 'Adds a cloud copy and syncs your other devices.';
 
   @override
   String get keepOnPhone => 'Keep it on this phone';
@@ -380,8 +376,7 @@ class L10nEn extends L10n {
   String get syncing => 'Syncing…';
 
   @override
-  String get syncFailed =>
-      'Could not sync. Your progress is safe on this phone.';
+  String get syncFailed => 'Could not sync. Your progress is safe on this phone.';
 
   @override
   String get syncNow => 'Sync now';
@@ -393,12 +388,10 @@ class L10nEn extends L10n {
   String get signedOut => 'Signed out. Your tree is still on this phone.';
 
   @override
-  String get signInFailed =>
-      'Google sign-in did not finish. Nothing was changed.';
+  String get signInFailed => 'Google sign-in did not finish. Nothing was changed.';
 
   @override
-  String get signInNotSetUp =>
-      'Google sign-in is not set up in this version of the app.';
+  String get signInNotSetUp => 'Google sign-in is not set up in this version of the app.';
 
   @override
   String get language => 'Language';
@@ -419,8 +412,7 @@ class L10nEn extends L10n {
   String get afterMissedBody => 'A short note the next morning';
 
   @override
-  String get remindersBlocked =>
-      'Reminders are turned off for Habitree on this phone.';
+  String get remindersBlocked => 'Reminders are turned off for Habitree on this phone.';
 
   @override
   String get turnOn => 'Turn on';
@@ -432,12 +424,10 @@ class L10nEn extends L10n {
   String get namesInNotifications => 'Show habit names in notifications';
 
   @override
-  String get namesInNotificationsOff =>
-      'Off, so names stay off your lock screen';
+  String get namesInNotificationsOff => 'Off, so names stay off your lock screen';
 
   @override
-  String get namesInNotificationsOn =>
-      'On, so names can appear on your lock screen';
+  String get namesInNotificationsOn => 'On, so names can appear on your lock screen';
 
   @override
   String get namesOnWidget => 'Show habit names on the widget';
@@ -523,8 +513,7 @@ class L10nEn extends L10n {
   String get useBackup => 'Use the backup';
 
   @override
-  String get mergeSafety =>
-      'We save a file of both trees first, so you can go back.';
+  String get mergeSafety => 'We save a file of both trees first, so you can go back.';
 
   @override
   String get awayTitle => 'Good to see you again.';
@@ -533,8 +522,7 @@ class L10nEn extends L10n {
   String get saveFailed => 'That did not save. Please try again.';
 
   @override
-  String get loadFailed =>
-      'Habitree could not open your data. It has not been changed.';
+  String get loadFailed => 'Habitree could not open your data. It has not been changed.';
 
   @override
   String get tryAgain => 'Try again';
@@ -579,8 +567,7 @@ class L10nEn extends L10n {
   String get restToday => 'A rest day';
 
   @override
-  String get restTodayBody =>
-      'Nothing is scheduled today. Your tree and streak stay as they are.';
+  String get restTodayBody => 'Nothing is scheduled today. Your tree and streak stay as they are.';
 
   @override
   String get msgFresh => 'A fresh day. Start with whichever is easiest.';
@@ -614,12 +601,7 @@ class L10nEn extends L10n {
 
   @override
   String leavesOf(int count, int goal) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'leaves',
-      one: 'leaf',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'leaves', one: 'leaf');
     return '$_temp0\nof $goal';
   }
 
@@ -902,18 +884,15 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get missNoLeafBody =>
-      'Yesterday was not finished, but there was no leaf to lose.';
+  String get missNoLeafBody => 'Yesterday was not finished, but there was no leaf to lose.';
 
   @override
   String newStreak(int best) {
     String _temp0 = intl.Intl.pluralLogic(
       best,
       locale: localeName,
-      other:
-          'A new streak can start today. Your longest, $best days, stays on record.',
-      one:
-          'A new streak can start today. Your longest, 1 day, stays on record.',
+      other: 'A new streak can start today. Your longest, $best days, stays on record.',
+      one: 'A new streak can start today. Your longest, 1 day, stays on record.',
       zero: 'A new streak can start today.',
     );
     return '$_temp0';
@@ -934,8 +913,7 @@ class L10nEn extends L10n {
       locale: localeName,
       other: 'You have $count shields left.',
       one: 'You have 1 shield left.',
-      zero:
-          'That was your last shield. Complete $days days in a month to earn the next one.',
+      zero: 'That was your last shield. Complete $days days in a month to earn the next one.',
     );
     return '$_temp0';
   }
@@ -1043,6 +1021,5 @@ class L10nEn extends L10n {
       'There is no Habitree backup in that account yet. You can start fresh.';
 
   @override
-  String get mergeWaiting =>
-      'Your phone and your Google backup have different trees.';
+  String get mergeWaiting => 'Your phone and your Google backup have different trees.';
 }

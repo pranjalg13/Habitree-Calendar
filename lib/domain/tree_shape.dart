@@ -95,8 +95,7 @@ class TreeShape {
     for (var i = 0; i < n; i++) {
       final turn = i * 2.399963 + .4;
       final r =
-          math.sqrt((i + .5) / n) *
-          (1 + .10 * math.sin(3 * turn + .6) + .06 * math.sin(5 * turn));
+          math.sqrt((i + .5) / n) * (1 + .10 * math.sin(3 * turn + .6) + .06 * math.sin(5 * turn));
       final up = math.sin(turn);
       final x = 500 + radius * 1.12 * r * math.cos(turn);
       final y = centreY + radius * .86 * r * up * (up < 0 ? 1 : .74);
@@ -182,9 +181,7 @@ class TreeShape {
     for (var i = 0; i < n; i++) {
       final node = nodes[attached[i]!], target = targets[i];
       final dx = target.x - node.x, dy = target.y - node.y;
-      var angle = math.sqrt(dx * dx + dy * dy) > 4
-          ? math.atan2(dy, dx)
-          : random.between(0, 6.28);
+      var angle = math.sqrt(dx * dx + dy * dy) > 4 ? math.atan2(dy, dx) : random.between(0, 6.28);
       angle += random.between(-.5, .5);
       final length = (96 - 34 * f) * random.between(.85, 1.15);
       final light =

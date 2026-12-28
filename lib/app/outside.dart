@@ -57,13 +57,9 @@ class Outside {
     try {
       final days = planWidget(app.data, app.today, rules: app.rules);
       final now = app.now;
-      await widget.show(
-        widgetText(days, l, showNames: settings.namesOnWidget),
-        app.ledger.points,
-        [
-          for (var i = 1; i < widgetDays; i++) DateTime(now.year, now.month, now.day + i, 0, 0, 5),
-        ],
-      );
+      await widget.show(widgetText(days, l, showNames: settings.namesOnWidget), app.ledger.points, [
+        for (var i = 1; i < widgetDays; i++) DateTime(now.year, now.month, now.day + i, 0, 0, 5),
+      ]);
     } catch (e) {
       debugPrint('Updating the widget failed: $e');
     }

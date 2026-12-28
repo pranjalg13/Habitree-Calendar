@@ -8,11 +8,7 @@ import 'settings.dart';
 
 /// Records to add or replace together.
 class Changes {
-  const Changes({
-    this.habits = const [],
-    this.schedules = const [],
-    this.completions = const [],
-  });
+  const Changes({this.habits = const [], this.schedules = const [], this.completions = const []});
   final List<Habit> habits;
   final List<ScheduleVersion> schedules;
   final List<Completion> completions;
@@ -23,21 +19,18 @@ class Store {
   Store(this._db);
 
   /// With [shared] off, this gets a connection of its own that can be closed safely.
-  static Future<Store> open(
-    DatabaseFactory factory,
-    String path, {
-    bool shared = true,
-  }) async => Store(
-    await factory.openDatabase(
-      path,
-      options: OpenDatabaseOptions(
-        version: 1,
-        singleInstance: shared,
-        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onCreate: _create,
-      ),
-    ),
-  );
+  static Future<Store> open(DatabaseFactory factory, String path, {bool shared = true}) async =>
+      Store(
+        await factory.openDatabase(
+          path,
+          options: OpenDatabaseOptions(
+            version: 1,
+            singleInstance: shared,
+            onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+            onCreate: _create,
+          ),
+        ),
+      );
 
   final Database _db;
 
@@ -132,8 +125,16 @@ class Store {
              updated_at=excluded.updated_at
            WHERE excluded.updated_at >= habits.updated_at''',
         [
-          h.id, h.name, h.note, h.kind.name, h.icon, h.color, h.reminderMinutes, h.position,
-          h.deleted ? 1 : 0, h.updatedAt,
+          h.id,
+          h.name,
+          h.note,
+          h.kind.name,
+          h.icon,
+          h.color,
+          h.reminderMinutes,
+          h.position,
+          h.deleted ? 1 : 0,
+          h.updatedAt,
         ],
       );
     }
@@ -182,6 +183,5 @@ class Store {
 final Random _random = Random.secure();
 
 /// A random 128-bit id in hex.
-String newId() => [
-  for (var i = 0; i < 16; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-].join();
+String newId() =>
+    [for (var i = 0; i < 16; i++) _random.nextInt(256).toRadixString(16).padLeft(2, '0')].join();

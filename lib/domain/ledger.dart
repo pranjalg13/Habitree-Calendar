@@ -236,6 +236,11 @@ class SchedulePlan {
 
   Set<String> doneOn(Day day, List<String> scheduled) {
     final done = _done[day];
-    return done == null ? const {} : {for (final id in scheduled) if (done.contains(id)) id};
+    return done == null
+        ? const {}
+        : {
+            for (final id in scheduled)
+              if (done.contains(id)) id,
+          };
   }
 }

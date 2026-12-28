@@ -25,9 +25,7 @@ void paintTree(Canvas canvas, double size, TreeShape tree, HbColors c, {double n
     canvas.drawPath(
       Path()
         ..moveTo(points[0].x, points[0].y)
-        ..cubicTo(
-          points[1].x, points[1].y, points[2].x, points[2].y, points[3].x, points[3].y,
-        ),
+        ..cubicTo(points[1].x, points[1].y, points[2].x, points[2].y, points[3].x, points[3].y),
       wood..strokeWidth = width,
     );
   }
@@ -210,11 +208,7 @@ void paintTreeWithCount(
     paintTree(
       canvas,
       size,
-      TreeShape(
-        stem: shape.stem,
-        limbs: shape.limbs,
-        leaves: [...shape.leaves, shape.leaves.last],
-      ),
+      TreeShape(stem: shape.stem, limbs: shape.limbs, leaves: [...shape.leaves, shape.leaves.last]),
       colors,
     );
   }
@@ -244,10 +238,7 @@ class Scene extends StatelessWidget {
     height: height,
     width: double.infinity,
     child: ClipRect(
-      child: CustomPaint(
-        painter: _ScenePainter(hill, sun, sunRadius, context.hb),
-        child: child,
-      ),
+      child: CustomPaint(painter: _ScenePainter(hill, sun, sunRadius, context.hb), child: child),
     ),
   );
 }

@@ -50,26 +50,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     final app = context.app;
-    final ok = await saved(
-      context,
-      () async {
-        // If the second save fails and is tried again, the habit is not added twice.
-        if (app.data.isEmpty) {
-          await app.addHabit(
-            HabitDraft(
-              name: _name.text,
-              kind: _kind,
-              icon: _icon,
-              color: _color,
-              weekdays: _days,
-              reminderMinutes: _remind ? _minutes : null,
-            ),
-          );
-        }
-        if (google && mounted) await signInWithGoogle(context);
-        await app.updateSettings((s) => s.copyWith(onboarded: true));
-      }(),
-    );
+    final ok = await saved(context, () async {
+      // If the second save fails and is tried again, the habit is not added twice.
+      if (app.data.isEmpty) {
+        await app.addHabit(
+          HabitDraft(
+            name: _name.text,
+            kind: _kind,
+            icon: _icon,
+            color: _color,
+            weekdays: _days,
+            reminderMinutes: _remind ? _minutes : null,
+          ),
+        );
+      }
+      if (google && mounted) await signInWithGoogle(context);
+      await app.updateSettings((s) => s.copyWith(onboarded: true));
+    }());
     if (!ok && mounted) setState(() => _busy = false);
   }
 
@@ -118,9 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         const SizedBox(height: 14),
         _RuleRow(l.introMissTitle, l.introMissBody, leaves: 8, fallen: true),
         const SizedBox(height: 14),
-        _RuleRow(
-          l.introShieldTitle, l.introShieldBody(rules.shieldDays), leaves: 9, shield: true,
-        ),
+        _RuleRow(l.introShieldTitle, l.introShieldBody(rules.shieldDays), leaves: 9, shield: true),
         const SizedBox(height: 14),
         _RuleRow(l.introRestTitle, l.introRestBody, leaves: 9),
       ],
@@ -235,11 +230,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             sunRadius: 24,
             child: Stack(
               children: [
-                const Positioned(
-                  left: 70,
-                  top: 62,
-                  child: StillTree(leaves: 0, size: 250),
-                ),
+                const Positioned(left: 70, top: 62, child: StillTree(leaves: 0, size: 250)),
                 Positioned(
                   left: 20,
                   right: 20,
@@ -285,9 +276,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             sun: Offset(70, 60),
             sunRadius: 26,
             child: Stack(
-              children: [
-                Positioned(left: 70, top: -12, child: StillTree(leaves: 0, size: 250)),
-              ],
+              children: [Positioned(left: 70, top: -12, child: StillTree(leaves: 0, size: 250))],
             ),
           ),
         ),
@@ -442,11 +431,7 @@ class _StepPage extends StatelessWidget {
               HbIconButton('back', label: context.l.back, onPressed: onBack),
               Semantics(
                 label: context.l.stepOf(step, 5),
-                child: Row(
-                  children: [
-                    LeafPips(done: step, total: 5, size: 20),
-                  ],
-                ),
+                child: Row(children: [LeafPips(done: step, total: 5, size: 20)]),
               ),
             ],
           ),
@@ -519,7 +504,13 @@ class _RuleRow extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Positioned(left: 0, right: 0, bottom: 0, height: 18, child: ColoredBox(color: c.hill)),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 18,
+                    child: ColoredBox(color: c.hill),
+                  ),
                   Positioned(
                     left: -32,
                     top: -66,

@@ -57,9 +57,8 @@ class DriveStore implements CloudStore {
         ..headers['Content-Type'] = type!
         ..bodyBytes = utf8.encode(body);
     }
-    final response = await http.Response.fromStream(
-      await _client.send(request).timeout(_timeout),
-    ).timeout(_timeout);
+    final response = await http.Response.fromStream(await _client.send(request).timeout(_timeout))
+        .timeout(_timeout);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw CloudException('Drive answered ${response.statusCode}');
     }
