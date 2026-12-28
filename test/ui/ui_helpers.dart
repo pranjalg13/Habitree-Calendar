@@ -36,6 +36,10 @@ class FakeReminders implements Reminders {
   bool grants = true;
   int asked = 0;
 
+  int forgotten = 0;
+
+  @override
+  void forget() => forgotten++;
   @override
   Future<bool> allowed() async => isAllowed;
   @override
@@ -156,6 +160,7 @@ Future<Phone> launch(
   Brightness brightness = Brightness.light,
   Widget? home,
   FakeCloud? cloud,
+  Stream<Object?>? widgetTaps,
   Future<void> Function(Device)? before,
 }) async {
   tester.view
@@ -189,7 +194,7 @@ Future<Phone> launch(
     tester.platformDispatcher.clearAllTestValues();
   });
   await tester.pumpWidget(
-    HabitreeApp(app: device.app, reminders: reminders, files: files, home: home),
+    HabitreeApp(app: device.app, reminders: reminders, files: files, home: home, widgetTaps: widgetTaps),
   );
   await settle(tester);
   return Phone(device, reminders, files);

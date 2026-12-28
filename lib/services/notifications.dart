@@ -34,6 +34,9 @@ import '../l10n/app_localizations.dart';
 abstract interface class Reminders {
   /// Makes the phone's waiting notifications match [plan] exactly.
   Future<void> book(List<Notice> plan, ({String title, String body}) Function(Notice) words, L10n l);
+
+  /// Forgets what was booked, because the widget may have changed it meanwhile.
+  void forget();
   Future<bool> allowed();
   Future<bool> askPermission();
 }
@@ -56,6 +59,9 @@ class LocalReminders implements Reminders {
       ),
     );
   }();
+
+  @override
+  void forget() => _booked = null;
 
   @override
   Future<bool> allowed() async {

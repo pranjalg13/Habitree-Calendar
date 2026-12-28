@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same tokens as lib/ui/theme.dart, for the widget and launch screen. -->
+<resources>
+    <color name="sky">#142923</color>
+    <color name="hill">#24432F</color>
+    <color name="sheet">#0E1812</color>
+    <color name="ink">#E8F1E7</color>
+    <color name="muted">#A9BBAC</color>
+    <color name="green">#8FCB86</color>
+    <color name="on_green">#0E2315</color>
+    <color name="edge">#7F9686</color>
+</resources>

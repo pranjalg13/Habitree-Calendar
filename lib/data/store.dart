@@ -22,11 +22,17 @@ class Changes {
 class Store {
   Store(this._db);
 
-  static Future<Store> open(DatabaseFactory factory, String path) async => Store(
+  /// With [shared] off, this gets a connection of its own that can be closed safely.
+  static Future<Store> open(
+    DatabaseFactory factory,
+    String path, {
+    bool shared = true,
+  }) async => Store(
     await factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: 1,
+        singleInstance: shared,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: _create,
       ),

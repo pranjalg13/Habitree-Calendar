@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app/controller.dart';
@@ -25,6 +27,7 @@ class HabitreeApp extends StatefulWidget {
     required this.reminders,
     required this.files,
     this.home,
+    this.widgetTaps,
   });
   final AppController app;
   final Reminders reminders;
@@ -33,25 +36,43 @@ class HabitreeApp extends StatefulWidget {
   /// Replaces the usual first screen, for tests.
   final Widget? home;
 
+  /// Fires when the home screen widget is tapped, which should bring up Today.
+  final Stream<Object?>? widgetTaps;
+
   @override
   State<HabitreeApp> createState() => _HabitreeAppState();
 }
 
 class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
+  final _navigator = GlobalKey<NavigatorState>();
+  final _home = GlobalKey<_HomeScreenState>();
+  StreamSubscription<Object?>? _taps;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _taps = widget.widgetTaps?.listen((_) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+      _home.currentState?.showToday();
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) widget.app.resume();
+    if (state != AppLifecycleState.resumed) return;
+    widget.reminders.forget();
+    widget.app.resume();
   }
+
+  /// The reminders and the widget use the phone's language too.
+  @override
+  void didChangeLocales(List<Locale>? locales) => widget.app.onChanged?.call();
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _taps?.cancel();
     super.dispose();
   }
 
@@ -64,6 +85,7 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
       builder: (context) {
         final settings = context.app.settings;
         return MaterialApp(
+          navigatorKey: _navigator,
           onGenerateTitle: (context) => context.l.appName,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: L10n.localizationsDelegates,
@@ -80,7 +102,7 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
             AppTheme.light => ThemeMode.light,
             AppTheme.dark => ThemeMode.dark,
           },
-          home: widget.home ?? const _Gate(),
+          home: widget.home ?? _Gate(_home),
         );
       },
     ),
@@ -89,7 +111,8 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
 
 /// Picks the first screen from what is saved.
 class _Gate extends StatelessWidget {
-  const _Gate();
+  const _Gate(this.homeKey);
+  final Key homeKey;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +120,7 @@ class _Gate extends StatelessWidget {
     if (!app.settings.onboarded) return const OnboardingScreen();
     final welcome = app.welcome;
     if (welcome != null) return WelcomeBackScreen(welcome: welcome);
-    return const HomeScreen();
+    return HomeScreen(key: homeKey);
   }
 }
 
@@ -111,6 +134,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late var _tab = widget.initialTab;
+
+  void showToday() => setState(() => _tab = 0);
 
   Future<void> _settle() async {
     final app = context.app;

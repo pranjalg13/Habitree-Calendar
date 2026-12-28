@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Habitree</string>
+    <string name="widget_about">आज की आदतें और आपका पेड़</string>
+    <string name="widget_open">शुरू करने के लिए Habitree खोलें</string>
+    <string name="widget_not_done">बाकी</string>
+    <string name="widget_done">पूरी</string>
+</resources>

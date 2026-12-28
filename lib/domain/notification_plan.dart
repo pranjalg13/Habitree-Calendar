@@ -51,6 +51,9 @@ class NoticeSettings {
 /// more, so this only matters for someone who has been away.
 const int noticeHorizonDays = 21;
 
+/// Android refuses more than 500 waiting alarms from one app.
+const int maxNotices = 400;
+
 /// Works out every notification that should be waiting right now, assuming nothing
 /// else is ticked. It is run again after each change, so a finished habit loses
 /// today's reminder and a finished day loses its evening and morning notes.
@@ -142,5 +145,5 @@ List<Notice> planNotices(
     final byDay = a.day.compareTo(b.day);
     return byDay != 0 ? byDay : a.minutes.compareTo(b.minutes);
   });
-  return out;
+  return out.length > maxNotices ? out.sublist(0, maxNotices) : out;
 }

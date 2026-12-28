@@ -87,6 +87,7 @@ class AppController extends ChangeNotifier {
   Timer? _syncTimer;
   Timer? _midnight;
   bool _disposed = false;
+  bool _inBackground = false;
   Future<void> _writes = Future.value();
 
   Snapshot get data => _data;
@@ -122,10 +123,14 @@ class AppController extends ChangeNotifier {
     for (final h in _plan.habits) if (_plan.isArchived(h.id, today)) h,
   ];
 
-  Future<void> start() async {
+  /// With [inBackground], only the records are loaded: no greeting is worked out, nothing
+  /// syncs, and no clock runs.
+  Future<void> start({bool inBackground = false}) async {
+    _inBackground = inBackground;
     _settings = await store.loadSettings();
     _data = await store.load();
     _rebuild();
+    if (inBackground) return;
     await _visit();
     _watchMidnight();
     if (_settings.account != null) unawaited(sync());
@@ -145,6 +150,7 @@ class AppController extends ChangeNotifier {
   /// Call when the app comes back to the front. The widget may have saved ticks, and
   /// the date or time zone may have changed.
   Future<void> resume() async {
+    if (_inBackground) return;
     await _writes;
     _data = await store.load();
     _rebuild();
@@ -257,9 +263,14 @@ class AppController extends ChangeNotifier {
 
   /// Ticks or unticks a habit for today. [shownDay] is the date on the screen: a tap
   /// that lands after midnight refreshes the screen and changes nothing.
-  Future<void> toggle(String habitId, {required Day shownDay}) async {
+  Future<void> toggle(String habitId, {required Day shownDay}) =>
+      setDone(habitId, done: !_ledger.todayRecord.done.contains(habitId), shownDay: shownDay);
+
+  /// Like [toggle], but says which way, so that doing it twice changes nothing more.
+  Future<void> setDone(String habitId, {required bool done, required Day shownDay}) async {
     if (Day.of(_clock()) != shownDay) return resume();
     if (!_ledger.todayRecord.scheduled.contains(habitId)) return;
+    if (_ledger.todayRecord.done.contains(habitId) == done) return;
     final old = _data.completions
         .where((c) => c.habitId == habitId && c.day == shownDay)
         .firstOrNull;
@@ -269,7 +280,7 @@ class AppController extends ChangeNotifier {
           Completion(
             habitId: habitId,
             day: shownDay,
-            done: !(old?.done ?? false),
+            done: done,
             updatedAt: _stamp(old?.updatedAt),
           ),
         ],
@@ -465,7 +476,7 @@ class AppController extends ChangeNotifier {
   }
 
   void _syncSoon() {
-    if (_settings.account == null || _cloudConflict != null) return;
+    if (_inBackground || _settings.account == null || _cloudConflict != null) return;
     _syncTimer?.cancel();
     _syncTimer = Timer(syncDelay, sync);
   }
