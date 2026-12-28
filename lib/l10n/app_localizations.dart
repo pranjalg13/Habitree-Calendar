@@ -897,6 +897,30 @@ abstract class L10n {
   /// **'Turn on'**
   String get turnOn;
 
+  /// No description provided for @remindersLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may deliver reminders up to an hour late.'**
+  String get remindersLate;
+
+  /// No description provided for @allowOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get allowOnTime;
+
+  /// No description provided for @addWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the widget to the home screen'**
+  String get addWidget;
+
+  /// No description provided for @addWidgetByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold an empty spot on your home screen, then choose Widgets and Habitree.'**
+  String get addWidgetByHand;
+
   /// No description provided for @privacy.
   ///
   /// In en, this message translates to:

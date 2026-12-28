@@ -417,6 +417,18 @@ class L10nHi extends L10n {
   String get turnOn => 'चालू करें';
 
   @override
+  String get remindersLate => 'Android रिमाइंडर एक घंटे तक देर से दे सकता है।';
+
+  @override
+  String get allowOnTime => 'ठीक करें';
+
+  @override
+  String get addWidget => 'होम स्क्रीन पर विजेट जोड़ें';
+
+  @override
+  String get addWidgetByHand => 'होम स्क्रीन की खाली जगह दबाकर रखें, फिर विजेट और Habitree चुनें।';
+
+  @override
   String get privacy => 'निजता';
 
   @override

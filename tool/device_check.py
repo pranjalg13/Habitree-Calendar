@@ -1,6 +1,6 @@
 """Walks through the real app on a connected emulator that allows root.
 
-    python3 tool/device_check.py app.apk pin.apk pictures/
+    python3 tool/device_check.py app.apk pictures/
 
 Covers what the Flutter tests cannot: the Android build, saved data after the app is
 killed, booked reminders, a notification at its time, and the home screen widget.
@@ -9,7 +9,7 @@ import pathlib, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 APP = "io.github.pranjalg13.habitree"
-app_apk, pin_apk, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
+app_apk, out = sys.argv[1], pathlib.Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 failures = []
 
@@ -118,52 +118,57 @@ tap("Show habit names on the widget")
 picture("5-settings")
 time.sleep(3)
 
-print("Installed:", adb("install", "-r", pin_apk).strip())
-launch()
-tap("(?i)add (to home screen|automatically|widget)", 30)
-print("Installed:", adb("install", "-r", app_apk).strip())
-launch()
-wait("Today")
+tap("Add the widget to the home screen")
+picture("6-add-widget")
+tap("(?i)^add( to home screen| automatically)? *$")
 time.sleep(4)
 shell("input keyevent HOME")
-time.sleep(5)
-check("the widget shows today", wait("1 of 1 done") is not None)
-picture("6-widget")
+time.sleep(3)
+# A small widget writes "1/1", a larger one "1 of 1 done".
+if wait("1(/| of )1", 10) is None:
+    shell("input swipe 900 1200 150 1200 200")  # Launchers may put it on the next page.
+check("the widget shows today", wait("1(/| of )1", 15) is not None)
+picture("7-widget")
 
-launch()
-tap("Settings")
-shell("input swipe 500 1500 500 500 400")
-time.sleep(1)
-picture("7-settings-again")
-shell("input keyevent HOME")
-# Make the widget tall enough for its rows, where the launcher puts habits.
-ids = re.findall(r"id=(\d+)", shell("dumpsys appwidget"))
 if wait("Meditate", 5) is not None:
     tap("Meditate")
-    check("ticking on the widget works", wait("0 of 1 done", 60) is not None)
-    picture("8-widget-ticked")
+    check("unticking on the widget works", wait("0(/| of )1", 60) is not None)
+    picture("8-widget-unticked")
     launch()
-    check("the app sees the widget's tick", wait("0 of 1 habits") is not None)
+    check("the app sees the change from the widget", wait("0 of 1 habits") is not None)
 else:
     print("SKIP ticking on the widget: this launcher made it too small for habit rows")
+    launch()
+    tap("Today")
+    tap("Meditate")
 
 shell("input keyevent HOME")
-shell("date 122906592026.50")
+time.sleep(4)
+# Without the exact time permission Android may deliver up to an hour late.
+shell("date 122908012026.00")
 shell("am broadcast -a android.intent.action.TIME_SET")
-time.sleep(5)
-check("the widget moves to the new day", wait("0 of 1 done", 30) is not None)
+time.sleep(20)
+check("the widget moves to the new day", wait("0(/| of )1", 30) is not None)
 picture("9-widget-next-day")
-time.sleep(75)
 notes = shell("dumpsys notification --noredact")
-check("the 07:00 reminder arrives", APP in notes and "Time for a habit" in notes)
+check("the 07:00 reminder arrives within the hour", APP in notes and "Time for a habit" in notes)
 check("and does not name the habit", "Meditate" not in notes)
 shell("cmd statusbar expand-notifications")
 time.sleep(2)
 picture("10-notification")
 shell("cmd statusbar collapse")
+
+shell(f"appops set {APP} SCHEDULE_EXACT_ALARM allow")
 launch()
-time.sleep(4)
+time.sleep(6)
 picture("11-next-day")
+shell("input keyevent HOME")
+shell("date 123006592026.30")
+time.sleep(15)  # Yesterday evening's reminder is overdue now, so let it pass first.
+shell("logcat -b events -c")
+time.sleep(45)
+events = [e for e in shell("logcat -d -b events -s notification_enqueue").splitlines() if APP in e]
+check("with permission, it arrives on the minute", bool(events), shell("date").strip())
 
 crashes = shell("logcat -d -b crash")
 check("nothing crashed", APP not in crashes, crashes[-1500:] if APP in crashes else "")

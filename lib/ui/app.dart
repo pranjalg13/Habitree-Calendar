@@ -26,12 +26,14 @@ class HabitreeApp extends StatefulWidget {
     required this.app,
     required this.reminders,
     required this.files,
+    required this.addWidget,
     this.home,
     this.widgetTaps,
   });
   final AppController app;
   final Reminders reminders;
   final Files files;
+  final Future<bool> Function() addWidget;
 
   /// Replaces the usual first screen, for tests.
   final Widget? home;
@@ -81,6 +83,7 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
     app: widget.app,
     reminders: widget.reminders,
     files: widget.files,
+    addWidget: widget.addWidget,
     child: Builder(
       builder: (context) {
         final settings = context.app.settings;

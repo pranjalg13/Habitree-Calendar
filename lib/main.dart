@@ -117,6 +117,7 @@ class _StartState extends State<_Start> {
         app: app,
         reminders: _reminders,
         files: _files,
+        addWidget: AndroidHomeWidget.add,
         widgetTaps: HomeWidget.widgetClicked,
       );
     }

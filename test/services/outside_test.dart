@@ -42,6 +42,10 @@ class RecordingReminders implements Reminders {
   Future<bool> allowed() async => true;
   @override
   Future<bool> askPermission() async => true;
+  @override
+  Future<bool> onTime() async => true;
+  @override
+  Future<void> askOnTime() async {}
 }
 
 class RecordingWidget implements HomeWidgetPort {

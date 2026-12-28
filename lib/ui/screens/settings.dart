@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool? _allowed;
+  bool? _onTime;
   bool _signingIn = false;
 
   @override
@@ -49,8 +50,24 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 
   Future<void> _checkAllowed() async {
-    final allowed = await HabitreeScope.of(context).reminders.allowed();
-    if (mounted) setState(() => _allowed = allowed);
+    final reminders = HabitreeScope.of(context).reminders;
+    final allowed = await reminders.allowed();
+    final onTime = await reminders.onTime();
+    if (!mounted) return;
+    setState(() {
+      _allowed = allowed;
+      _onTime = onTime;
+    });
+  }
+
+  Future<void> _addWidget() async {
+    final asked = await HabitreeScope.of(context).addWidget();
+    if (!asked && mounted) showNote(context, context.l.addWidgetByHand);
+  }
+
+  Future<void> _allowOnTime() async {
+    await HabitreeScope.of(context).reminders.askOnTime();
+    await _checkAllowed();
   }
 
   Future<void> _turnOn() async {
@@ -112,7 +129,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final app = context.app;
     final s = app.settings;
     final l = context.l;
-    final c = context.hb;
     return SafeArea(
       bottom: false,
       child: FillScroll(
@@ -142,26 +158,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
           _Heading(l.reminders),
           if (_allowed == false)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                decoration: BoxDecoration(
-                  color: c.surfaceSoft,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l.remindersBlocked)),
-                    TextButton(
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                      onPressed: _turnOn,
-                      child: Text(l.turnOn),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _Offer(l.remindersBlocked, action: l.turnOn, onTap: _turnOn)
+          else if (_allowed == true && _onTime == false)
+            _Offer(l.remindersLate, action: l.allowOnTime, onTap: _allowOnTime),
           _SwitchRow(
             l.eveningReminder,
             l.eveningReminderBody(context.clock(s.eveningMinutes)),
@@ -193,6 +192,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             value: s.namesOnWidget,
             onChanged: (v) => _set((s) => s.copyWith(namesOnWidget: v)),
           ),
+          _LinkRow(l.addWidget, onTap: _addWidget),
           _Heading(l.yourTreeAndData),
           _LinkRow(l.howGrowthWorks, onTap: () => open(context, const GrowthScreen())),
           _LinkRow(l.theme, value: _themeName(context, s.theme), onTap: _pickTheme),
@@ -293,6 +293,36 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 20),
     child: SectionTitle(title, color: context.hb.primary),
+  );
+}
+
+/// Something that is off on this phone, with a button that helps.
+class _Offer extends StatelessWidget {
+  const _Offer(this.message, {required this.action, required this.onTap});
+  final String message;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: context.hb.surfaceSoft,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(message)),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: onTap,
+            child: Text(action),
+          ),
+        ],
+      ),
+    ),
   );
 }
 

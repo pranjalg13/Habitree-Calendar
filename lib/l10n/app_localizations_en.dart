@@ -418,6 +418,19 @@ class L10nEn extends L10n {
   String get turnOn => 'Turn on';
 
   @override
+  String get remindersLate => 'Android may deliver reminders up to an hour late.';
+
+  @override
+  String get allowOnTime => 'Fix';
+
+  @override
+  String get addWidget => 'Add the widget to the home screen';
+
+  @override
+  String get addWidgetByHand =>
+      'Hold an empty spot on your home screen, then choose Widgets and Habitree.';
+
+  @override
   String get privacy => 'Privacy';
 
   @override

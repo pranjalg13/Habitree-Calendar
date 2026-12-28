@@ -59,6 +59,13 @@ class AndroidHomeWidget implements HomeWidgetPort {
   static const _name = 'HabitreeWidget';
   int? _drawn;
 
+  /// Asks the home screen to add the widget. False when it cannot be asked.
+  static Future<bool> add() async {
+    if (await HomeWidget.isRequestPinWidgetSupported() != true) return false;
+    await HomeWidget.requestPinWidget(androidName: _name);
+    return true;
+  }
+
   @override
   Future<void> show(String text, int points, List<DateTime> refreshAt) async {
     if (_drawn != points) {

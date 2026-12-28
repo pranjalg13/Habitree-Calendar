@@ -48,6 +48,12 @@ class FakeReminders implements Reminders {
     return isAllowed = grants;
   }
 
+  bool isOnTime = true;
+  @override
+  Future<bool> onTime() async => isOnTime;
+  @override
+  Future<void> askOnTime() async => isOnTime = true;
+
   @override
   Future<void> book(
     List<Notice> plan,
@@ -151,6 +157,7 @@ Future<Phone> launch(
   FakeCloud? cloud,
   Stream<Object?>? widgetTaps,
   Future<void> Function(Device)? before,
+  bool canAddWidget = true,
 }) async {
   tester.view
     ..devicePixelRatio = 2
@@ -185,6 +192,7 @@ Future<Phone> launch(
       app: device.app,
       reminders: reminders,
       files: files,
+      addWidget: () async => canAddWidget,
       home: home,
       widgetTaps: widgetTaps,
     ),

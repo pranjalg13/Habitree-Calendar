@@ -40,6 +40,13 @@ abstract interface class Reminders {
   void forget();
   Future<bool> allowed();
   Future<bool> askPermission();
+
+  /// Whether Android lets reminders come at their exact time. Otherwise it may hold them
+  /// back for up to an hour, to save battery.
+  Future<bool> onTime();
+
+  /// Opens the Android page where the person can allow exact times.
+  Future<void> askOnTime();
 }
 
 class LocalReminders implements Reminders {
@@ -77,6 +84,18 @@ class LocalReminders implements Reminders {
     final granted = await _android?.requestNotificationsPermission() ?? false;
     if (!granted) await _android?.openAppNotificationSettings();
     return granted;
+  }
+
+  @override
+  Future<bool> onTime() async {
+    await _prepare();
+    return await _android?.canScheduleExactNotifications() ?? true;
+  }
+
+  @override
+  Future<void> askOnTime() async {
+    await _prepare();
+    await _android?.requestExactAlarmsPermission();
   }
 
   @override

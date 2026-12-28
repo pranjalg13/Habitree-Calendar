@@ -399,6 +399,35 @@ void main() {
       expect(find.textContaining('Reminders are turned off'), findsNothing);
     });
 
+    testWidgets('offers a fix when Android may hold reminders back', (t) async {
+      final phone = await launch(t, data: sampleData());
+      phone.reminders.isOnTime = false;
+      await tapOn(t, find.text('Settings'));
+      expect(find.textContaining('up to an hour late'), findsOneWidget);
+      await tapOn(t, find.text('Fix'));
+      expect(find.textContaining('up to an hour late'), findsNothing);
+    });
+
+    testWidgets('mentions late reminders only when reminders are on', (t) async {
+      final phone = await launch(t, data: sampleData());
+      phone.reminders
+        ..isAllowed = false
+        ..isOnTime = false;
+      await tapOn(t, find.text('Settings'));
+      expect(find.textContaining('Reminders are turned off'), findsOneWidget);
+      expect(find.textContaining('up to an hour late'), findsNothing);
+    });
+
+    testWidgets('adds the widget, or says how to when the launcher cannot', (t) async {
+      const byHand = 'Hold an empty spot on your home screen';
+      await launch(t, data: sampleData(), home: home);
+      await tapOn(t, find.text('Add the widget to the home screen'));
+      expect(find.textContaining(byHand), findsNothing);
+      await launch(t, data: sampleData(), home: home, canAddWidget: false);
+      await tapOn(t, find.text('Add the widget to the home screen'));
+      expect(find.textContaining(byHand), findsOneWidget);
+    });
+
     testWidgets('export gives a file that reads back the same', (t) async {
       final phone = await launch(t, data: sampleData(), home: home);
       await tapOn(t, find.text('Export my data'));

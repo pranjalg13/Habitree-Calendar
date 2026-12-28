@@ -12,11 +12,15 @@ class HabitreeScope extends InheritedNotifier<AppController> {
     required AppController app,
     required this.reminders,
     required this.files,
+    required this.addWidget,
     required super.child,
   }) : super(notifier: app);
 
   final Reminders reminders;
   final Files files;
+
+  /// Asks Android to add the home screen widget. False when it cannot be asked.
+  final Future<bool> Function() addWidget;
 
   AppController get app => notifier!;
 

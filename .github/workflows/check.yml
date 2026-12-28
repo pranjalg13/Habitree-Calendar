@@ -53,8 +53,6 @@ jobs:
       - run: flutter pub get
       - name: Build
         run: |
-          flutter build apk --release --target-platform android-x64 -t tool/pin_widget.dart
-          cp build/app/outputs/flutter-apk/app-release.apk pin.apk
           flutter build apk --release --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-release.apk app.apk
       - name: Start an emulator
@@ -78,7 +76,7 @@ jobs:
           done
           tail -40 emulator.log
           exit 1
-      - run: python3 -u tool/device_check.py app.apk pin.apk pictures
+      - run: python3 -u tool/device_check.py app.apk pictures
       - uses: actions/upload-artifact@v7
         if: always()
         with:
