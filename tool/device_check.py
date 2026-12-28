@@ -68,6 +68,8 @@ def check(what, ok, more=""):
     print(("PASS " if ok else "FAIL ") + what, more, flush=True)
     if not ok:
         failures.append(what)
+        seen = [f"{n.get('text')} {n.get('content-desc')}".strip() for n in nodes()]
+        print("     on screen:", [words for words in seen if words][:40], flush=True)
         picture(f"failed-{len(failures)}")
 
 
@@ -92,9 +94,11 @@ tap("Meditate")
 tap("^ *Next")
 picture("2-reminders")
 tap("Allow reminders")
-tap("^Allow")
+tap("^Allow *$")  # The button, not the question above it.
 tap("Keep it on this phone")
 check("Today opens", wait("0 of 1 habits") is not None)
+if failures:
+    sys.exit("The rest needs a finished first start.")
 picture("3-today")
 time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
