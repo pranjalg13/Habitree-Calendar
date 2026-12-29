@@ -49,6 +49,14 @@ Signing in with a different account than last time asks before any habits are co
 
 Without the file, "Continue with Google" says that sign-in is not set up. A wrong SHA-1 often looks as if the person cancelled.
 
+### The web pages
+
+`website/` holds the home page, privacy policy, terms and account deletion page. Google Play and Google sign-in ask for them, and Settings links to the policy. Keep the policy true when the app starts to store something new.
+
+```sh
+cd website && firebase deploy --only hosting --project habitree-519216
+```
+
 ### Make a release
 
 `flutter build apk --release` signs with the debug key for now. Before publishing, create your own key, add a signing config in `android/app/build.gradle.kts`, and keep the key and its passwords out of the repository.
