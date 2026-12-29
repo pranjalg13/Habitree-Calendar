@@ -109,6 +109,18 @@
   "remindersPrivacy": "Habit names stay off your lock screen unless you choose to show them in Settings.",
   "allowReminders": "Allow reminders",
   "notNow": "Not now",
+  "onTimeTitle": "Should reminders come right at {time}?",
+  "@onTimeTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onTimeBody": "To save battery, Android may hold them back for up to an hour unless you allow exact times.",
+  "onTimeHow": "Android opens a page with one switch. Turn it on, then come back here.",
+  "onTimeAllow": "Allow exact times",
+  "onTimeLater": "Reminders may come up to an hour late. You can change this in Settings.",
   "accountTitle": "You do not need an account.",
   "accountBody": "Habitree works fully on this phone, even offline.",
   "onThisPhone": "On this phone",

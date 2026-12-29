@@ -95,6 +95,12 @@ tap("^ *Next")
 picture("2-reminders")
 tap("Allow reminders")
 tap("^Allow *$")  # The button, not the question above it.
+check("asks for exact times", wait("Should reminders come right at") is not None)
+picture("2b-exact-times")
+tap("Allow exact times")
+check("Android's page for exact times opens", wait("(?i)alarms (&|and) reminders") is not None)
+picture("2c-android-page")
+shell("input keyevent BACK")  # Left off, because a later check needs it off.
 tap("Keep it on this phone")
 check("Today opens", wait("0 of 1 habits") is not None)
 if failures:

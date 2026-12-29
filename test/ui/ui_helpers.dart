@@ -50,10 +50,15 @@ class FakeReminders implements Reminders {
   }
 
   bool isOnTime = true;
+  bool grantsOnTime = true;
+  int askedOnTime = 0;
   @override
   Future<bool> onTime() async => isOnTime;
   @override
-  Future<void> askOnTime() async => isOnTime = true;
+  Future<void> askOnTime() async {
+    askedOnTime++;
+    isOnTime = grantsOnTime;
+  }
 
   @override
   Future<void> book(

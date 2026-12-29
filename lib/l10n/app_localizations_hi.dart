@@ -338,6 +338,24 @@ class L10nHi extends L10n {
   String get notNow => 'अभी नहीं';
 
   @override
+  String onTimeTitle(String time) {
+    return 'क्या रिमाइंडर ठीक $time पर आएँ?';
+  }
+
+  @override
+  String get onTimeBody =>
+      'बैटरी बचाने के लिए Android उन्हें एक घंटे तक रोक सकता है, जब तक आप सही समय की अनुमति न दें।';
+
+  @override
+  String get onTimeHow => 'Android एक स्विच वाला पेज खोलेगा। उसे चालू करें, फिर यहाँ वापस आएँ।';
+
+  @override
+  String get onTimeAllow => 'सही समय की अनुमति दें';
+
+  @override
+  String get onTimeLater => 'रिमाइंडर एक घंटे तक देर से आ सकते हैं। इसे सेटिंग में बदल सकते हैं।';
+
+  @override
   String get accountTitle => 'खाते की ज़रूरत नहीं है।';
 
   @override

@@ -79,7 +79,7 @@ Screenshots were made on Linux and can differ by a few pixels elsewhere.
 - **Google backup is tested against a stand-in, not a real account**, because it needs the client IDs above.
 - Backup runs when the app is open: a few seconds after a change, and when the app comes to the front. A tick made on the widget is uploaded the next time the app opens.
 - Reminders are booked 21 days ahead. Opening the app or using the widget books more, so they stop for someone who does neither for three weeks. After a time zone change, they move to the new local time when the app is next opened.
-- Android 14 and later do not allow exact alarms by default. Reminders can then arrive up to an hour late. Settings offers a fix, which opens the Android page that allows exact times. Some phone makers also stop apps in the background.
+- Android 14 and later do not allow exact alarms by default. Reminders can then arrive up to an hour late. The first start asks for this right after reminders are allowed, and opens the Android page with the switch. If it stays off, Settings offers it again. Some phone makers also stop apps in the background.
 - The widget holds 14 days of content. After that it asks to be opened. It uses the phone's own font, because widgets cannot reliably use the app's.
 - Only today can be ticked. Past days can be looked at but not changed.
 - Settings stay on the phone. They are not part of a backup.

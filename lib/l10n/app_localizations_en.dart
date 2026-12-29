@@ -339,6 +339,25 @@ class L10nEn extends L10n {
   String get notNow => 'Not now';
 
   @override
+  String onTimeTitle(String time) {
+    return 'Should reminders come right at $time?';
+  }
+
+  @override
+  String get onTimeBody =>
+      'To save battery, Android may hold them back for up to an hour unless you allow exact times.';
+
+  @override
+  String get onTimeHow => 'Android opens a page with one switch. Turn it on, then come back here.';
+
+  @override
+  String get onTimeAllow => 'Allow exact times';
+
+  @override
+  String get onTimeLater =>
+      'Reminders may come up to an hour late. You can change this in Settings.';
+
+  @override
   String get accountTitle => 'You do not need an account.';
 
   @override

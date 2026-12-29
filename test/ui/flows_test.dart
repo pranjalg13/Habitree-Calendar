@@ -80,6 +80,66 @@ void main() {
       expect((habit.name, habit.reminderMinutes), ('Stretch', null));
     });
 
+    /// As on Android 14 and later, where exact times are off until allowed.
+    Future<Phone> toReminders(WidgetTester t) async {
+      final phone = await launch(t, settings: fresh);
+      phone.reminders.isOnTime = false;
+      await tapOn(t, find.text('Plant my seed'));
+      await tapOn(t, find.text('Next'));
+      await tapOn(t, find.text('Meditate'));
+      await tapOn(t, find.text('Next'));
+      return phone;
+    }
+
+    const onTimeQuestion = 'Should reminders come right at 07:00?';
+
+    testWidgets('asks for exact times once reminders are allowed', (t) async {
+      final phone = await toReminders(t);
+      await tapOn(t, find.text('Allow reminders'));
+      expect(find.text(onTimeQuestion), findsOneWidget);
+      await tapOn(t, find.text('Allow exact times'));
+      expect(phone.reminders.askedOnTime, 1);
+      expect(find.textContaining('up to an hour late'), findsNothing);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+    });
+
+    testWidgets('refusing exact times keeps the reminder, and Settings asks again', (t) async {
+      final phone = await toReminders(t);
+      phone.reminders.grantsOnTime = false;
+      await tapOn(t, find.text('Allow reminders'));
+      await tapOn(t, find.text('Allow exact times'));
+      expect(find.textContaining('You can change this in Settings'), findsOneWidget);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+      phone.reminders.grantsOnTime = true;
+      await tapOn(t, find.text('Settings'));
+      await tapOn(t, find.text('Fix'));
+      expect(phone.reminders.askedOnTime, 2);
+      expect(find.text('Fix'), findsNothing);
+    });
+
+    testWidgets('exact times can be skipped, and back returns to reminders', (t) async {
+      final phone = await toReminders(t);
+      await tapOn(t, find.text('Allow reminders'));
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(find.text('May we remind you at 07:00?'), findsOneWidget);
+      await tapOn(t, find.text('Allow reminders'));
+      await tapOn(t, find.text('Not now'));
+      expect(phone.reminders.askedOnTime, 0);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+    });
+
+    testWidgets('does not ask for exact times when reminders are refused', (t) async {
+      final phone = await toReminders(t);
+      phone.reminders.grants = false;
+      await tapOn(t, find.text('Allow reminders'));
+      expect(find.text(onTimeQuestion), findsNothing);
+      expect(find.text('Keep it on this phone'), findsOneWidget);
+    });
+
     testWidgets('going back keeps what was typed and saves nothing', (t) async {
       final phone = await launch(t, settings: fresh);
       await tapOn(t, find.text('Plant my seed'));

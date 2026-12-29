@@ -741,6 +741,36 @@ abstract class L10n {
   /// **'Not now'**
   String get notNow;
 
+  /// No description provided for @onTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Should reminders come right at {time}?'**
+  String onTimeTitle(String time);
+
+  /// No description provided for @onTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To save battery, Android may hold them back for up to an hour unless you allow exact times.'**
+  String get onTimeBody;
+
+  /// No description provided for @onTimeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Android opens a page with one switch. Turn it on, then come back here.'**
+  String get onTimeHow;
+
+  /// No description provided for @onTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact times'**
+  String get onTimeAllow;
+
+  /// No description provided for @onTimeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may come up to an hour late. You can change this in Settings.'**
+  String get onTimeLater;
+
   /// No description provided for @accountTitle.
   ///
   /// In en, this message translates to:
