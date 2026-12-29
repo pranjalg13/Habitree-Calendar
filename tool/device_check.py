@@ -103,11 +103,13 @@ picture("3-today")
 
 
 def app_audio():
-    uid = re.search(r"userId=(\d+)", shell(f"dumpsys package {APP}"))[1]
-    return [x for x in shell("dumpsys audio").splitlines() if f"u/pid:{uid}/" in x and "state:started" in x]
+    """The players that Android says this app has running."""
+    pid = shell(f"pidof {APP}").strip()
+    players = [x.strip() for x in shell("dumpsys audio").splitlines() if "u/pid:" in x]
+    return [x for x in players if pid and re.search(rf"u/pid:\d+/{pid}\b", x) and "state:started" in x]
 
 
-check("birds play on Today", bool(app_audio()), app_audio()[:1])
+check("birds play on Today", bool(app_audio()), app_audio()[:1] or shell("dumpsys audio | grep u/pid: | tail -8"))
 first = adb("exec-out", "screencap", binary=True)
 time.sleep(1)
 check("the scene moves", first != adb("exec-out", "screencap", binary=True))
