@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Habitree</string>
+    <string name="widget_about">Today\'s habits and your tree</string>
+    <string name="widget_open">Open Habitree to begin</string>
+    <string name="widget_not_done">Not done</string>
+    <string name="widget_done">Done</string>
+</resources>
