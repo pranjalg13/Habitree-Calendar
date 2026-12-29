@@ -30,6 +30,7 @@ class HabitreeApp extends StatefulWidget {
     required this.files,
     required this.sounds,
     required this.addWidget,
+    required this.openPage,
     this.home,
     this.widgetTaps,
   });
@@ -38,6 +39,7 @@ class HabitreeApp extends StatefulWidget {
   final Files files;
   final Sounds sounds;
   final Future<bool> Function() addWidget;
+  final Future<bool> Function(Uri) openPage;
 
   /// Replaces the usual first screen, for tests.
   final Widget? home;
@@ -89,6 +91,7 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
     files: widget.files,
     sounds: widget.sounds,
     addWidget: widget.addWidget,
+    openPage: widget.openPage,
     child: Builder(
       builder: (context) {
         final settings = context.app.settings;

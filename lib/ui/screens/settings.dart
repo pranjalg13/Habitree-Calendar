@@ -14,6 +14,9 @@ import '../widgets/icons.dart';
 import 'growth.dart';
 import 'import.dart';
 
+/// Google Play asks for this link inside the app. The page is in website/public.
+final _policy = Uri.parse('https://habitree-519216.web.app/privacy.html');
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -69,6 +72,18 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Future<void> _addWidget() async {
     final asked = await HabitreeScope.of(context).addWidget();
     if (!asked && mounted) showNote(context, context.l.addWidgetByHand);
+  }
+
+  Future<void> _openPolicy() async {
+    var opened = false;
+    try {
+      opened = await HabitreeScope.of(context).openPage(_policy);
+    } catch (e) {
+      debugPrint('Could not open the page: $e');
+    }
+    if (!opened && mounted) {
+      showNote(context, context.l.pageNotOpened('${_policy.host}${_policy.path}'));
+    }
   }
 
   Future<void> _allowOnTime() async {
@@ -260,6 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             onChanged: (v) => _set((s) => s.copyWith(namesOnWidget: v)),
           ),
           _LinkRow(l.addWidget, onTap: _addWidget),
+          _LinkRow(l.privacyPolicy, onTap: _openPolicy),
           _Heading(l.treePage),
           _SwitchRow(
             l.movingScene,

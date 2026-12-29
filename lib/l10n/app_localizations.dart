@@ -1023,6 +1023,18 @@ abstract class L10n {
   /// **'Privacy'**
   String get privacy;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @pageNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser could open the page. The address is {address}.'**
+  String pageNotOpened(String address);
+
   /// No description provided for @namesInNotifications.
   ///
   /// In en, this message translates to:

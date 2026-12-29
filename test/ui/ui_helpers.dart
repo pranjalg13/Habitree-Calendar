@@ -182,6 +182,8 @@ class Phone {
   final FakeReminders reminders;
   final FakeFiles files;
   final sounds = FakeSounds();
+  final opened = <String>[];
+  bool hasBrowser = true;
 }
 
 /// Starts the real app on a fake phone of the design's size.
@@ -239,6 +241,10 @@ Future<Phone> launch(
       files: files,
       sounds: phone.sounds,
       addWidget: () async => canAddWidget,
+      openPage: (page) async {
+        phone.opened.add('$page');
+        return phone.hasBrowser;
+      },
       home: home,
       widgetTaps: widgetTaps,
     ),

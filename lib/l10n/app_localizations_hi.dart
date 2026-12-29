@@ -485,6 +485,14 @@ class L10nHi extends L10n {
   String get privacy => 'निजता';
 
   @override
+  String get privacyPolicy => 'निजता नीति';
+
+  @override
+  String pageNotOpened(String address) {
+    return 'कोई ब्राउज़र यह पेज नहीं खोल सका। पता है: $address';
+  }
+
+  @override
   String get namesInNotifications => 'सूचनाओं में आदतों के नाम दिखाएँ';
 
   @override

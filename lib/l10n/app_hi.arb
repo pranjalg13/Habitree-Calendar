@@ -156,6 +156,8 @@
   "addWidget": "होम स्क्रीन पर विजेट जोड़ें",
   "addWidgetByHand": "होम स्क्रीन की खाली जगह दबाकर रखें, फिर विजेट और Habitree चुनें।",
   "privacy": "निजता",
+  "privacyPolicy": "निजता नीति",
+  "pageNotOpened": "कोई ब्राउज़र यह पेज नहीं खोल सका। पता है: {address}",
   "namesInNotifications": "सूचनाओं में आदतों के नाम दिखाएँ",
   "namesInNotificationsOff": "बंद है, इसलिए नाम लॉक स्क्रीन पर नहीं दिखेंगे",
   "namesInNotificationsOn": "चालू है, इसलिए नाम लॉक स्क्रीन पर दिख सकते हैं",

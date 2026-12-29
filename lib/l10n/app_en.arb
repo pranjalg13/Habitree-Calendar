@@ -163,6 +163,15 @@
   "addWidget": "Add the widget to the home screen",
   "addWidgetByHand": "Hold an empty spot on your home screen, then choose Widgets and Habitree.",
   "privacy": "Privacy",
+  "privacyPolicy": "Privacy policy",
+  "pageNotOpened": "No browser could open the page. The address is {address}.",
+  "@pageNotOpened": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "namesInNotifications": "Show habit names in notifications",
   "namesInNotificationsOff": "Off, so names stay off your lock screen",
   "namesInNotificationsOn": "On, so names can appear on your lock screen",

@@ -488,6 +488,14 @@ class L10nEn extends L10n {
   String get privacy => 'Privacy';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String pageNotOpened(String address) {
+    return 'No browser could open the page. The address is $address.';
+  }
+
+  @override
   String get namesInNotifications => 'Show habit names in notifications';
 
   @override

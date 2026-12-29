@@ -499,6 +499,16 @@ void main() {
       expect(find.textContaining(byHand), findsOneWidget);
     });
 
+    testWidgets('the privacy policy opens in the browser', (t) async {
+      final phone = await launch(t, data: sampleData(), home: home);
+      await tapOn(t, find.text('Privacy policy'));
+      expect(phone.opened, ['https://habitree-519216.web.app/privacy.html']);
+      expect(find.byType(SnackBar), findsNothing);
+      phone.hasBrowser = false;
+      await tapOn(t, find.text('Privacy policy'));
+      expect(find.textContaining('habitree-519216.web.app/privacy.html'), findsOneWidget);
+    });
+
     testWidgets('export saves to the phone, and says so only if it did', (t) async {
       final phone = await launch(t, data: sampleData(), home: home);
       phone.files.picksPlace = false;
