@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -8,6 +10,18 @@ plugins {
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
+
+// Google Play only takes a bundle signed with the upload key. APKs keep the debug key, so
+// that they still install over the copy already on a phone.
+val forPlay = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+
+// Names the upload key and its password. Git ignores this file.
+val uploadKeyFile = rootProject.file("key.properties")
+val uploadKey = Properties().apply {
+    if (uploadKeyFile.exists()) uploadKeyFile.inputStream().use { load(it) }
+}
+fun uploadKeyValue(name: String) = uploadKey.getProperty(name)
+    ?: throw GradleException("android/key.properties has no $name. See \"Make a release\" in README.md.")
 
 android {
     namespace = "io.github.pranjalg13.habitree"
@@ -34,11 +48,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (forPlay) {
+            create("upload") {
+                storeFile = file(uploadKeyValue("storeFile"))
+                storePassword = uploadKeyValue("storePassword")
+                keyAlias = uploadKeyValue("keyAlias")
+                keyPassword = uploadKeyValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (forPlay) "upload" else "debug")
         }
     }
 }
