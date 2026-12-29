@@ -161,7 +161,23 @@ time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
 check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")
 
-tap("Meditate")
+def heard(pattern):
+    """Taps something and says how many of the app's tracks sound right after, birds included.
+    Its own tap, because the usual one waits longer than a note lasts."""
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(pattern).get("bounds")))
+    before = {x.split()[0] for x in app_audio()}
+    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    new = set()
+    for _ in range(8):
+        new |= {x.split()[0] for x in app_audio()} - before
+    print(f"     tracks before {before}, new {new}")
+    return bool(new)
+
+
+check("tapping the tree is heard", heard("^ *Your tree"))
+time.sleep(3)
+check("a tick is heard", heard("Meditate"))
+time.sleep(4)
 check("ticking works", wait("1 of 1 habits") is not None)
 picture("4-ticked")
 shell(f"am force-stop {APP}")
