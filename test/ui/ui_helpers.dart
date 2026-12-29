@@ -76,6 +76,18 @@ class FakeFiles implements Files {
   Future<String?> pick() async => toPick;
   @override
   Future<void> share(String name, String text) async => shared[name] = text;
+
+  /// Whether the person picks a place when asked for one.
+  bool picksPlace = true;
+  Object? failSave;
+  final kept = <String, String>{};
+
+  @override
+  Future<bool> save(String name, String text) async {
+    if (failSave != null) throw failSave!;
+    if (picksPlace) kept[name] = text;
+    return picksPlace;
+  }
 }
 
 class FakeSounds implements Sounds {

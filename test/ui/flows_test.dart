@@ -499,9 +499,32 @@ void main() {
       expect(find.textContaining(byHand), findsOneWidget);
     });
 
+    testWidgets('export saves to the phone, and says so only if it did', (t) async {
+      final phone = await launch(t, data: sampleData(), home: home);
+      phone.files.picksPlace = false;
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.byType(SnackBar), findsNothing);
+      phone.files.failSave = StateError('full');
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.textContaining('did not save'), findsOneWidget);
+      phone.files
+        ..failSave = null
+        ..picksPlace = true;
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.textContaining('Saved.'), findsOneWidget);
+      final MapEntry(key: name, value: text) = phone.files.kept.entries.single;
+      expect(name, 'habitree-2026-12-28.json');
+      expect(encodeSnapshot(decodeSnapshot(text)), text);
+      expect(phone.files.shared, isEmpty);
+    });
+
     testWidgets('export gives a file that reads back the same', (t) async {
       final phone = await launch(t, data: sampleData(), home: home);
       await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Send to another app'));
       final MapEntry(key: name, value: text) = phone.files.shared.entries.single;
       expect(name, 'habitree-2026-12-28.json');
       expect(encodeSnapshot(decodeSnapshot(text)), text);

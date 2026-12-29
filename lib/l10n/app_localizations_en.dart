@@ -555,6 +555,15 @@ class L10nEn extends L10n {
   String get exportData => 'Export my data';
 
   @override
+  String get exportToPhone => 'Save to this phone';
+
+  @override
+  String get exportShare => 'Send to another app';
+
+  @override
+  String get exported => 'Saved. You can bring it back with \"Import from a file\".';
+
+  @override
   String get importData => 'Import from a file';
 
   @override

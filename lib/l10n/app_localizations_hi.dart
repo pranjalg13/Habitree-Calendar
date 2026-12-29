@@ -552,6 +552,15 @@ class L10nHi extends L10n {
   String get exportData => 'मेरा डेटा एक्सपोर्ट करें';
 
   @override
+  String get exportToPhone => 'इस फ़ोन में सेव करें';
+
+  @override
+  String get exportShare => 'किसी और ऐप में भेजें';
+
+  @override
+  String get exported => 'सेव हो गया। इसे \"फ़ाइल से इंपोर्ट करें\" से वापस ला सकते हैं।';
+
+  @override
   String get importData => 'फ़ाइल से इंपोर्ट करें';
 
   @override

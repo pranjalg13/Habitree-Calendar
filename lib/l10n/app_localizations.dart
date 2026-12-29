@@ -1155,6 +1155,24 @@ abstract class L10n {
   /// **'Export my data'**
   String get exportData;
 
+  /// No description provided for @exportToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to this phone'**
+  String get exportToPhone;
+
+  /// No description provided for @exportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another app'**
+  String get exportShare;
+
+  /// No description provided for @exported.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. You can bring it back with \"Import from a file\".'**
+  String get exported;
+
   /// No description provided for @importData.
   ///
   /// In en, this message translates to:

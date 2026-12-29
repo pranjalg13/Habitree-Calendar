@@ -88,10 +88,36 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final app = context.app;
     final d = app.today;
     final date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.dayOfMonth}'.padLeft(2, '0')}';
-    await saved(
-      context,
-      HabitreeScope.of(context).files.share('habitree-$date.json', app.exportText()),
+    final name = 'habitree-$date.json';
+    final files = HabitreeScope.of(context).files;
+    final toPhone = await showDialog<bool>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        backgroundColor: context.hb.surface,
+        title: Text(context.l.exportData, style: display(22)),
+        children: [
+          for (final (words, value) in [
+            (context.l.exportToPhone, true),
+            (context.l.exportShare, false),
+          ])
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(context, value),
+              child: Text(words, style: text(17)),
+            ),
+        ],
+      ),
     );
+    if (toPhone == null || !mounted) return;
+    if (!toPhone) {
+      await saved(context, files.share(name, app.exportText()));
+      return;
+    }
+    var done = false;
+    final ok = await saved(context, () async {
+      done = await files.save(name, app.exportText());
+    }());
+    if (ok && done && mounted) showNote(context, context.l.exported);
   }
 
   Future<void> _pickTheme() async {
