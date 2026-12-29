@@ -98,8 +98,37 @@ tap("^Allow *$")  # The button, not the question above it.
 tap("Keep it on this phone")
 check("Today opens", wait("0 of 1 habits") is not None)
 if failures:
+    # Whatever tells a broken app from a broken emulator.
+    print(shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"), shell(f"pidof {APP}"))
+    print(shell("dumpsys activity processes | grep -iE 'notResponding|crashing' | head"))
+    print(shell("logcat -d -b crash | tail -40"))
+    print(shell(f"logcat -d --pid=$(pidof {APP}) | tail -80"))
+    print(shell("logcat -d -s ActivityManager:W ActivityTaskManager:I | tail -30"))
+    print(shell("cat /proc/loadavg /proc/meminfo | head -4"))
     sys.exit("The rest needs a finished first start.")
 picture("3-today")
+
+
+def app_audio():
+    """The app's tracks that Android's mixer is playing. The list in "dumpsys audio" is no
+    use here, because it misses players that are started by setting their speed."""
+    pid = shell(f"pidof {APP}").strip()
+    tracks = shell("dumpsys media.audio_flinger").splitlines()
+    return [x.strip() for x in tracks if pid and re.search(rf"\byes\s+{pid}\b", x)]
+
+
+begun = time.time()
+while not app_audio() and time.time() - begun < 20:
+    time.sleep(1)
+print(f"     birds after {time.time() - begun:.0f} s", app_audio()[:1])
+check(
+    "birds play on Today",
+    bool(app_audio()),
+    "" if app_audio() else shell("dumpsys media.audio_flinger | grep -iE 'active|tracks|yes' | head -60"),
+)
+first = adb("exec-out", "screencap", binary=True)
+time.sleep(1)
+check("the scene moves", first != adb("exec-out", "screencap", binary=True))
 raw = adb("exec-out", "screencap", binary=True)
 width, height = (int.from_bytes(raw[i : i + 4], "little") for i in (0, 4))
 start = len(raw) - width * height * 4  # The size of the header differs between versions.
@@ -110,7 +139,13 @@ def pixel(x, y):
 
 
 bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pixel(20, height - 90)]
-check("the app fills the space behind Android's bars", bars[0] == bars[1] and bars[2] == bars[3], bars)
+# The sky at the top. Lower down a cloud may be drifting by.
+check("the app fills the space behind Android's bars", bars[0] == "d9eae4" and bars[2] == bars[3], bars)
+shell("input keyevent HOME")
+time.sleep(3)
+check("the birds stop when the app is left", not app_audio(), app_audio()[:1])
+launch()
+check("and the app comes back", wait("0 of 1 habits") is not None)
 time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
 check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")

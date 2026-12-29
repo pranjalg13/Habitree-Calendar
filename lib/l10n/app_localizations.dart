@@ -963,6 +963,48 @@ abstract class L10n {
   /// **'On, so you can tick habits from the widget'**
   String get namesOnWidgetOn;
 
+  /// No description provided for @treePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree page'**
+  String get treePage;
+
+  /// No description provided for @movingScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving scene'**
+  String get movingScene;
+
+  /// No description provided for @movingSceneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The tree sways, with birds, or fireflies in the dark theme'**
+  String get movingSceneBody;
+
+  /// No description provided for @sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get sounds;
+
+  /// No description provided for @soundsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you tick a habit or tap the tree. Never on silent.'**
+  String get soundsBody;
+
+  /// No description provided for @birdsong.
+  ///
+  /// In en, this message translates to:
+  /// **'Birdsong'**
+  String get birdsong;
+
+  /// No description provided for @birdsongBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In the background, or crickets in the dark theme'**
+  String get birdsongBody;
+
   /// No description provided for @yourTreeAndData.
   ///
   /// In en, this message translates to:

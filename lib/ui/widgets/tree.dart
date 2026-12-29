@@ -9,7 +9,15 @@ import 'icons.dart';
 /// Draws a tree into a 1000 by 1000 box scaled to [size].
 ///
 /// [newest] is how open the newest leaf is: 0 leaves it out and 1 is full size.
-void paintTree(Canvas canvas, double size, TreeShape tree, HbColors c, {double newest = 0}) {
+/// With [wind], every part is drawn where the wind has moved it.
+void paintTree(
+  Canvas canvas,
+  double size,
+  TreeShape tree,
+  HbColors c, {
+  double newest = 0,
+  TreeWind? wind,
+}) {
   canvas.save();
   canvas.scale(size / 1000);
   if (tree.leaves.isEmpty) {
@@ -21,18 +29,19 @@ void paintTree(Canvas canvas, double size, TreeShape tree, HbColors c, {double n
     ..color = c.wood
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
+  double x(TreePoint p) => p.x + (wind?.sway(p.x, p.y) ?? 0);
   if (tree.stem case (:final points, :final width)) {
     canvas.drawPath(
       Path()
-        ..moveTo(points[0].x, points[0].y)
-        ..cubicTo(points[1].x, points[1].y, points[2].x, points[2].y, points[3].x, points[3].y),
+        ..moveTo(x(points[0]), points[0].y)
+        ..cubicTo(x(points[1]), points[1].y, x(points[2]), points[2].y, x(points[3]), points[3].y),
       wood..strokeWidth = width,
     );
   }
   for (final limb in tree.limbs) {
     canvas.drawLine(
-      Offset(limb.from.x, limb.from.y),
-      Offset(limb.to.x, limb.to.y),
+      Offset(x(limb.from), limb.from.y),
+      Offset(x(limb.to), limb.to.y),
       wood..strokeWidth = limb.width,
     );
   }
@@ -40,14 +49,14 @@ void paintTree(Canvas canvas, double size, TreeShape tree, HbColors c, {double n
   for (var tone = 0; tone < 4; tone++) {
     final path = Path();
     for (var i = 0; i < tree.leaves.length - 1; i++) {
-      if (tree.leaves[i].tone == tone) _addLeaf(path, tree.leaves[i]);
+      if (tree.leaves[i].tone == tone) _addLeaf(path, tree.leaves[i], wind, i);
     }
     canvas.drawPath(path, Paint()..color = c.leaves[tone]);
   }
   if (newest > 0) {
     final leaf = tree.leaves.last;
     final path = Path();
-    _addLeaf(path, leaf);
+    _addLeaf(path, leaf, wind, tree.leaves.length - 1);
     final middle = path.getBounds().center;
     canvas
       ..translate(middle.dx, middle.dy)
@@ -58,13 +67,34 @@ void paintTree(Canvas canvas, double size, TreeShape tree, HbColors c, {double n
   canvas.restore();
 }
 
-void _addLeaf(Path path, Leaf leaf) {
-  final cos = math.cos(leaf.angle), sin = math.sin(leaf.angle);
-  Offset at(double along, double across) => Offset(
-    leaf.base.x + leaf.length * (along * cos - across * sin),
-    leaf.base.y + leaf.length * (along * sin + across * cos),
-  );
-  final w = leaf.breadth;
+/// Where the wind has moved the parts of a tree, in the tree's own 1000 by 1000 box.
+abstract interface class TreeWind {
+  /// How far sideways a point has gone.
+  double sway(double x, double y);
+
+  /// How far leaf number [i] has turned.
+  double turn(Leaf leaf, int i);
+
+  /// How much larger than usual a leaf is.
+  double swell(Leaf leaf);
+}
+
+void _addLeaf(Path path, Leaf leaf, TreeWind? wind, int i) => wind == null
+    ? addLeaf(path, leaf.base.x, leaf.base.y, leaf.angle, leaf.length, leaf.breadth)
+    : addLeaf(
+        path,
+        leaf.base.x + wind.sway(leaf.base.x, leaf.base.y),
+        leaf.base.y,
+        leaf.angle + wind.turn(leaf, i),
+        leaf.length * wind.swell(leaf),
+        leaf.breadth,
+      );
+
+/// Adds a leaf that hangs from [x], [y] to [path].
+void addLeaf(Path path, double x, double y, double angle, double length, double w) {
+  final cos = math.cos(angle), sin = math.sin(angle);
+  Offset at(double along, double across) =>
+      Offset(x + length * (along * cos - across * sin), y + length * (along * sin + across * cos));
   final base = at(0, 0), tip = at(1, 0);
   final a = at(.18, -w), b = at(.68, -w), d = at(.68, w), e = at(.18, w);
   path
@@ -199,20 +229,14 @@ void paintTreeWithCount(
   HbColors colors,
   int leaves,
   double newest,
-) {
-  final hasRoom = shape.leaves.length > leaves;
-  if (newest > 0 || hasRoom || shape.leaves.isEmpty) {
-    paintTree(canvas, size, shape, colors, newest: newest);
-  } else {
+) => paintTree(canvas, size, newest > 0 ? shape : allGreen(shape, leaves), colors, newest: newest);
+
+/// [shape] in a form that [paintTree] draws with exactly [leaves] green leaves.
+TreeShape allGreen(TreeShape shape, int leaves) =>
+    shape.leaves.length > leaves || shape.leaves.isEmpty
+    ? shape
     // Every leaf counts and none is new, so the last one is an ordinary green leaf.
-    paintTree(
-      canvas,
-      size,
-      TreeShape(stem: shape.stem, limbs: shape.limbs, leaves: [...shape.leaves, shape.leaves.last]),
-      colors,
-    );
-  }
-}
+    : TreeShape(stem: shape.stem, limbs: shape.limbs, leaves: [...shape.leaves, shape.leaves.last]);
 
 /// Flat sky, sun and two hills.
 class Scene extends StatelessWidget {
@@ -238,13 +262,14 @@ class Scene extends StatelessWidget {
     height: height,
     width: double.infinity,
     child: ClipRect(
-      child: CustomPaint(painter: _ScenePainter(hill, sun, sunRadius, context.hb), child: child),
+      child: CustomPaint(painter: ScenePainter(hill, sun, sunRadius, context.hb), child: child),
     ),
   );
 }
 
-class _ScenePainter extends CustomPainter {
-  const _ScenePainter(this.hill, this.sun, this.sunRadius, this.c);
+/// Draws a [Scene].
+class ScenePainter extends CustomPainter {
+  const ScenePainter(this.hill, this.sun, this.sunRadius, this.c);
   final double hill;
   final Offset sun;
   final double sunRadius;
@@ -252,14 +277,21 @@ class _ScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = c.sky);
+    paintSun(canvas, size, sun, sunRadius, c);
+    paintHills(canvas, size, hill, c);
+  }
+
+  static void paintSun(Canvas canvas, Size size, Offset sun, double radius, HbColors c) =>
+      canvas.drawCircle(
+        Offset(sun.dx < 0 ? size.width + sun.dx : sun.dx, sun.dy),
+        radius,
+        Paint()..color = c.sun,
+      );
+
+  static void paintHills(Canvas canvas, Size size, double hill, HbColors c) {
     final w = size.width, h = size.height;
     canvas
-      ..drawRect(Offset.zero & size, Paint()..color = c.sky)
-      ..drawCircle(
-        Offset(sun.dx < 0 ? w + sun.dx : sun.dx, sun.dy),
-        sunRadius,
-        Paint()..color = c.sun,
-      )
       ..drawPath(
         Path()
           ..moveTo(0, h - hill * .62)
@@ -281,7 +313,7 @@ class _ScenePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ScenePainter old) =>
+  bool shouldRepaint(ScenePainter old) =>
       old.hill != hill || old.sun != sun || old.sunRadius != sunRadius || old.c != c;
 }
 

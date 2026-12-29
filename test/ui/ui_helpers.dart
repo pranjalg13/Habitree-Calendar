@@ -11,6 +11,7 @@ import 'package:habitree/domain/notification_plan.dart';
 import 'package:habitree/l10n/app_localizations.dart';
 import 'package:habitree/services/files.dart';
 import 'package:habitree/services/notifications.dart';
+import 'package:habitree/services/sounds.dart';
 import 'package:habitree/ui/app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,6 +71,26 @@ class FakeFiles implements Files {
   Future<String?> pick() async => toPick;
   @override
   Future<void> share(String name, String text) async => shared[name] = text;
+}
+
+class FakeSounds implements Sounds {
+  final heard = <String>[];
+  Background? playing;
+
+  @override
+  void prepare(int habits) {}
+  @override
+  void tick(int count) => heard.add('tick $count');
+  @override
+  void untick(int count) => heard.add('untick $count');
+  @override
+  void grow({bool newStage = false}) => heard.add(newStage ? 'grow stage' : 'grow');
+  @override
+  void fall() => heard.add('fall');
+  @override
+  void rustle() => heard.add('rustle');
+  @override
+  Future<void> background(Background? sound) async => playing = sound;
 }
 
 const sampleNames = ['Morning walk', 'Meditate', 'No sugar in tea', 'Gym', 'Read 10 pages'];
@@ -142,6 +163,7 @@ class Phone {
   final Device device;
   final FakeReminders reminders;
   final FakeFiles files;
+  final sounds = FakeSounds();
 }
 
 /// Starts the real app on a fake phone of the design's size.
@@ -159,6 +181,7 @@ Future<Phone> launch(
   Future<void> Function(Device)? before,
   bool canAddWidget = true,
   double bottomInset = 0,
+  bool moving = false,
 }) async {
   tester.view
     ..devicePixelRatio = 2
@@ -168,7 +191,9 @@ Future<Phone> launch(
     // First, because only the other two tell the app to look again.
     ..alwaysUse24HourFormatTestValue = true
     ..textScaleFactorTestValue = textScale
-    ..platformBrightnessTestValue = brightness;
+    ..platformBrightnessTestValue = brightness
+    // The scene never comes to rest, and most tests wait until everything has.
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: !moving);
   final reminders = FakeReminders();
   final files = FakeFiles();
   final clock = now ?? DateTime(2026, 12, 28, 18);
@@ -188,29 +213,33 @@ Future<Phone> launch(
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();
   });
+  final phone = Phone(device, reminders, files);
   await tester.pumpWidget(
     HabitreeApp(
       app: device.app,
       reminders: reminders,
       files: files,
+      sounds: phone.sounds,
       addWidget: () async => canAddWidget,
       home: home,
       widgetTaps: widgetTaps,
     ),
   );
-  await settle(tester);
-  return Phone(device, reminders, files);
+  await settle(tester, moving: moving);
+  return phone;
 }
 
 /// Each round lets one step of real work finish, and a save takes many steps.
 /// Lets real database and file work finish, then the animations.
-Future<void> settle(WidgetTester tester) async {
+///
+/// With [moving], the scene on Today never stops, so nothing waits for it.
+Future<void> settle(WidgetTester tester, {bool moving = false}) async {
   for (var i = 0; i < 60; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 3)));
     await tester.pump(const Duration(milliseconds: 16));
     if (i >= 24 && find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
-  await tester.pumpAndSettle();
+  if (!moving) await tester.pumpAndSettle();
 }
 
 Future<void> tapOn(WidgetTester tester, Finder finder) async {

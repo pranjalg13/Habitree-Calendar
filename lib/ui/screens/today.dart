@@ -1,13 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controller.dart';
 import '../../domain/models.dart';
+import '../../domain/tree_shape.dart';
 import '../format.dart';
 import '../scope.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/day_mark.dart';
 import '../widgets/icons.dart';
+import '../widgets/living_tree.dart';
 import '../widgets/tree.dart';
 import 'habit_form.dart';
 import 'habits.dart';
@@ -22,15 +26,50 @@ class TodayScreen extends StatelessWidget {
         constraints: BoxConstraints(minHeight: box.maxHeight),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_Header(), _Sheet()],
+          children: [
+            Birdsong(child: _Header()),
+            _Sheet(),
+          ],
         ),
       ),
     ),
   );
 }
 
-class _Header extends StatelessWidget {
+class _Header extends StatefulWidget {
   const _Header();
+
+  @override
+  State<_Header> createState() => _HeaderState();
+}
+
+class _HeaderState extends State<_Header> {
+  bool? _leafFell;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_leafFell != null) return;
+    final app = context.app;
+    final sounds = HabitreeScope.of(context).sounds;
+    _leafFell = app.takeFallenLeaf();
+    if (!app.settings.sounds) return;
+    sounds.prepare(app.ledger.todayRecord.scheduled.length);
+    if (_leafFell!) sounds.fall();
+  }
+
+  /// The largest size up to [usual] at which the crown stays clear of the words beside
+  /// and above it. [trunk] is where the trunk stands, and [room] the height under the title.
+  static double _fit(TreeShape shape, double usual, double trunk, double room) {
+    var left = 500.0, top = 1000.0;
+    for (final leaf in shape.leaves) {
+      left = math.min(left, leaf.base.x - leaf.length * .6);
+      top = math.min(top, leaf.base.y - leaf.length * .6);
+    }
+    final beside = (trunk - 128) * 1000 / math.max(1, 500 - left);
+    final below = room * 1000 / math.max(1, 1000 - top);
+    return math.min(usual, math.min(beside, below));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,27 +81,42 @@ class _Header extends StatelessWidget {
     final large = MediaQuery.textScalerOf(context).scale(10) > 13;
     // Smaller on narrow phones. With large text the figures need the full width, so the
     // tree stands below them.
-    final size = large
+    final usual = large
         ? 230.0
         : width >= 390
         ? 330.0
         : 330 - (390 - width) * 1.15;
+    final grownToday = ledger.todayComplete && ledger.points < ledger.rules.matureAt;
+    final trunk = width > 600 ? width / 2 : width - usual * .403;
+    final size = large || width > 600
+        ? usual
+        : _fit(
+            TreeView.shapeFor(ledger.points, grownToday: grownToday),
+            usual,
+            trunk,
+            // The header without the date and title, and with the roots below its edge.
+            314 + 24 - 80,
+          );
     return Stack(
       clipBehavior: Clip.none,
       children: [
         // The hills run on behind the rounded corners of the sheet below.
-        const Positioned.fill(
+        Positioned.fill(
           bottom: -46,
-          child: Scene(height: double.infinity, hill: 112, sun: Offset(-58, 58), sunRadius: 26),
-        ),
-        Positioned(
-          left: width > 600 ? width / 2 - 165 : width - size * .903,
-          bottom: -24,
-          child: TreeView(
+          child: LivingTree(
             leaves: ledger.points,
-            size: size,
-            grownToday: ledger.todayComplete && ledger.points < ledger.rules.matureAt,
+            done: ledger.todayRecord.done.length,
+            stage: ledger.stage.index,
+            grownToday: grownToday,
+            moves: app.settings.movement && !MediaQuery.disableAnimationsOf(context),
+            leafFell: _leafFell!,
+            treeLeft: trunk - size / 2,
+            treeBottom: 22,
+            treeSize: size,
             label: l.treeLabel(context.stageName(ledger.stage), ledger.points),
+            onTap: () {
+              if (app.settings.sounds) HabitreeScope.of(context).sounds.rustle();
+            },
           ),
         ),
         ConstrainedBox(
@@ -246,10 +300,23 @@ class _HabitRow extends StatelessWidget {
   final Habit habit;
   final bool done;
 
+  void _toggle(BuildContext context) {
+    final app = context.app;
+    final sounds = HabitreeScope.of(context).sounds;
+    final before = app.ledger;
+    // The records change at once. Only the saving takes time.
+    saved(context, app.toggle(habit.id, shownDay: app.today));
+    final after = app.ledger;
+    final count = after.todayRecord.done.length;
+    if (!app.settings.sounds || count == before.todayRecord.done.length) return;
+    if (count < before.todayRecord.done.length) return sounds.untick(count);
+    sounds.tick(count);
+    if (after.todayComplete) sounds.grow(newStage: after.stage != before.stage);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.hb;
-    final app = context.app;
     final side = habit.kind == HabitKind.avoid
         ? context.l.avoid
         : habit.reminderMinutes == null
@@ -259,7 +326,7 @@ class _HabitRow extends StatelessWidget {
       child: Semantics(
         checked: done,
         child: InkWell(
-          onTap: () => saved(context, app.toggle(habit.id, shownDay: app.today)),
+          onTap: () => _toggle(context),
           child: Container(
             constraints: const BoxConstraints(minHeight: 58),
             padding: const EdgeInsets.symmetric(vertical: 4),

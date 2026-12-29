@@ -62,6 +62,18 @@ Ticking on the widget starts `onWidgetTick` in the background with its own datab
 
 `TreeShape.withLeaves(n)` always draws the same tree for the same number. The crown is filled in a sunflower spiral, and branches grow out to reach the leaves, so each point is one more leaf in its own place. The method comes from the design files, and a test compares every leaf with them.
 
+## Movement and sound on Today
+
+`LivingTree` draws the scene at the top of Today. `_Wind` holds its clock and what has happened in it: a gust, a leaf that opened, a leaf that fell. `paintTree` asks it where each part of the tree is, so a moving tree and a still one share one drawing. The scene stands still if the person turns it off or Android's animations are off. It also stops when another page covers it.
+
+A sound follows a tap, never a change in the records, so a sync or a tick on the widget is silent. `PhoneSounds` decides whether anything may be heard:
+
+- Nothing plays while the ringer is on silent or vibrate. `MainActivity` tells the app when that changes.
+- Sounds mix with other apps instead of pausing them. Birds do not start while other music plays.
+- Birds stop when Today is covered or the app goes to the back.
+
+The files in `assets/sounds` are made by `tool/sounds`, from sine waves and noise. Nothing is recorded, so there is no licence to follow.
+
 ## Decisions the specification left open
 
 - A new habit counts from the day it is added.

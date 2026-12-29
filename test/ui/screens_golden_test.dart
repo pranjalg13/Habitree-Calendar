@@ -14,6 +14,7 @@ import 'package:habitree/ui/screens/merge.dart';
 import 'package:habitree/ui/screens/onboarding.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'living_tree_test.dart' show oneHabit;
 import 'ui_helpers.dart';
 
 /// The backup in the design's merge screen: 41 leaves, 2 habits, last used 30 April.
@@ -59,6 +60,7 @@ void main() {
     double textScale = 1,
     Brightness brightness = Brightness.light,
     Widget? home,
+    bool moving = false,
     Future<void> Function(WidgetTester)? then,
   }) => testWidgets(name, (tester) async {
     await launch(
@@ -70,6 +72,7 @@ void main() {
       textScale: textScale,
       brightness: brightness,
       home: home,
+      moving: moving,
     );
     await then?.call(tester);
     await expectLater(find.byType(HabitreeApp), matchesGoldenFile('goldens/$name.png'));
@@ -81,6 +84,16 @@ void main() {
   shot('today', home: const HomeScreen());
   shot('today_done', data: () => sampleData(doneToday: 5));
   shot('today_dark', brightness: Brightness.dark);
+  shot('today_mature', data: () => oneHabit(leaves: 365, doneToday: true));
+  shot('today_young_tree', data: () => oneHabit(leaves: 240, doneToday: true));
+  shot('today_moving', moving: true, then: (t) => t.pump(const Duration(seconds: 5)));
+  shot(
+    'today_moving_dark',
+    data: () => oneHabit(leaves: 365, doneToday: true),
+    brightness: Brightness.dark,
+    moving: true,
+    then: (t) => t.pump(const Duration(seconds: 5)),
+  );
   shot('today_hindi', data: inHindi, settings: hindi);
   shot('today_empty', data: nothing);
   shot(
@@ -114,17 +127,17 @@ void main() {
   shot('statistics_dark', home: const HomeScreen(initialTab: 2), brightness: Brightness.dark);
   shot('statistics_hindi', settings: hindi, home: const HomeScreen(initialTab: 2));
   shot('statistics_empty', data: nothing, home: const HomeScreen(initialTab: 2));
-  shot('settings', size: const Size(390, 1130), home: const HomeScreen(initialTab: 3));
+  shot('settings', size: const Size(390, 1360), home: const HomeScreen(initialTab: 3));
   shot(
     'settings_hindi',
     settings: hindi,
-    size: const Size(390, 1130),
+    size: const Size(390, 1360),
     home: const HomeScreen(initialTab: 3),
   );
   shot(
     'settings_dark',
     brightness: Brightness.dark,
-    size: const Size(390, 1130),
+    size: const Size(390, 1360),
     home: const HomeScreen(initialTab: 3),
   );
   shot('growth', size: const Size(390, 920), home: const GrowthScreen());
