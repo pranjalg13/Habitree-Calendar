@@ -51,7 +51,18 @@ Without the file, "Continue with Google" says that sign-in is not set up. A wron
 
 ### Make a release
 
-`flutter build apk --release` signs with the debug key for now. Before publishing, create your own key, add a signing config in `android/app/build.gradle.kts`, and keep the key and its passwords out of the repository.
+`flutter build apk --release` signs with the debug key, for trying the app on your own phone.
+
+`flutter build appbundle` makes the file for Google Play and signs it with your upload key. It reads `android/key.properties`, which git ignores:
+
+```properties
+storeFile=/Users/you/upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Keep the key and its password backed up, and out of the repository. Raise the number after `+` in `version:` in `pubspec.yaml` before each new upload.
 
 ## Tests
 
