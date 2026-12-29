@@ -116,7 +116,11 @@ def app_audio():
     return [x for x in players if pid and re.search(rf"u/pid:\d+/{pid}\b", x) and "state:started" in x]
 
 
-check("birds play on Today", bool(app_audio()), app_audio()[:1] or shell("dumpsys audio | grep u/pid: | tail -8"))
+begun = time.time()
+while not app_audio() and time.time() - begun < 20:
+    time.sleep(1)
+print(f"     birds after {time.time() - begun:.0f} s", app_audio()[:1])
+check("birds play on Today", bool(app_audio()), shell("logcat -d -s flutter:* MediaPlayer:* | tail -20") if not app_audio() else "")
 first = adb("exec-out", "screencap", binary=True)
 time.sleep(1)
 check("the scene moves", first != adb("exec-out", "screencap", binary=True))
