@@ -138,6 +138,7 @@ class LocalReminders implements Reminders {
       if (!at.isAfter(now)) continue;
       final w = words(n);
       final isReminder = n.kind == NoticeKind.habit || n.kind == NoticeKind.evening;
+      final dayEnds = tz.TZDateTime(zone, n.day.year, n.day.month, n.day.dayOfMonth + 1);
       await _plugin.zonedSchedule(
         id: id,
         scheduledDate: at,
@@ -152,6 +153,8 @@ class LocalReminders implements Reminders {
             isReminder ? l.channelReminders : l.channelProgress,
             importance: isReminder ? Importance.high : Importance.defaultImportance,
             priority: isReminder ? Priority.high : Priority.defaultPriority,
+            // A reminder is about its own day, so it leaves when that day is over.
+            timeoutAfter: isReminder ? dayEnds.difference(at).inMilliseconds : null,
           ),
         ),
       );

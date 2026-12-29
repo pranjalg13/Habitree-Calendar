@@ -399,6 +399,17 @@ void main() {
       expect(find.textContaining('Reminders are turned off'), findsNothing);
     });
 
+    testWidgets('the last row clears the navigation buttons', (t) async {
+      await launch(t, data: sampleData(), home: const HabitsScreen(), bottomInset: 48);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -3000));
+      await t.pumpAndSettle();
+      final lowest = find
+          .byType(InkWell)
+          .evaluate()
+          .map((e) => t.getBottomLeft(find.byWidget(e.widget)).dy);
+      expect(lowest.reduce((a, b) => a > b ? a : b), lessThanOrEqualTo(844 - 48));
+    });
+
     testWidgets('offers a fix when Android may hold reminders back', (t) async {
       final phone = await launch(t, data: sampleData());
       phone.reminders.isOnTime = false;

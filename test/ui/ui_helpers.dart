@@ -158,11 +158,12 @@ Future<Phone> launch(
   Stream<Object?>? widgetTaps,
   Future<void> Function(Device)? before,
   bool canAddWidget = true,
+  double bottomInset = 0,
 }) async {
   tester.view
     ..devicePixelRatio = 2
     ..physicalSize = size * 2
-    ..padding = const FakeViewPadding(top: 48);
+    ..padding = FakeViewPadding(top: 48, bottom: bottomInset * 2);
   tester.platformDispatcher
     // First, because only the other two tell the app to look again.
     ..alwaysUse24HourFormatTestValue = true

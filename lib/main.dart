@@ -25,6 +25,8 @@ import 'ui/widgets/common.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Android 15 always does this. Asking makes older versions look the same.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   LicenseRegistry.addLicense(() async* {
     for (final font in ['Baloo2', 'Mukta']) {
       yield LicenseEntryWithLineBreaks([
@@ -126,6 +128,7 @@ class _StartState extends State<_Start> {
       debugShowCheckedModeBanner: false,
       theme: habitreeTheme(Brightness.light),
       darkTheme: habitreeTheme(Brightness.dark),
+      builder: clearSystemBars,
       home: Scaffold(
         body: _failed
             ? SafeArea(

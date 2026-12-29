@@ -50,6 +50,8 @@ void main() {
             home: screen,
             size: size,
             textScale: scale,
+            // Android's three buttons, which the app draws behind.
+            bottomInset: 48,
           );
           await t.pumpWidget(const SizedBox());
         }

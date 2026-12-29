@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/controller.dart';
@@ -105,10 +106,30 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
             AppTheme.light => ThemeMode.light,
             AppTheme.dark => ThemeMode.dark,
           },
+          builder: clearSystemBars,
           home: widget.home ?? _Gate(_home),
         );
       },
     ),
+  );
+}
+
+/// Lets the app's own background show behind Android's status and navigation bars.
+Widget clearSystemBars(BuildContext context, Widget? child) {
+  final icons = switch (Theme.of(context).brightness) {
+    Brightness.light => Brightness.dark,
+    Brightness.dark => Brightness.light,
+  };
+  return AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
+    ),
+    child: child!,
   );
 }
 

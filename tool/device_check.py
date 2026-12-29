@@ -100,6 +100,17 @@ check("Today opens", wait("0 of 1 habits") is not None)
 if failures:
     sys.exit("The rest needs a finished first start.")
 picture("3-today")
+raw = adb("exec-out", "screencap", binary=True)
+width, height = (int.from_bytes(raw[i : i + 4], "little") for i in (0, 4))
+start = len(raw) - width * height * 4  # The size of the header differs between versions.
+
+
+def pixel(x, y):
+    return raw[start + (y * width + x) * 4 :][:3].hex()
+
+
+bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pixel(20, height - 90)]
+check("the app fills the space behind Android's bars", bars[0] == bars[1] and bars[2] == bars[3], bars)
 time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
 check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")
