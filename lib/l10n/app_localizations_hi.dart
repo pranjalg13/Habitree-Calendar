@@ -408,31 +408,30 @@ class L10nHi extends L10n {
   String get backupStopped => 'बैकअप रुक गया है';
 
   @override
-  String get accessEnded =>
-      'Habitree अब आपका Google Drive नहीं खोल सकता। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
+  String get accessEnded => 'आपका साइन-इन अब काम नहीं कर रहा। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
 
   @override
   String get signInAgain => 'फिर से साइन इन करें';
 
   @override
-  String get deleteBackup => 'Google बैकअप मिटाएँ';
+  String get deleteBackup => 'खाता और बैकअप मिटाएँ';
 
   @override
-  String get deleteBackupTitle => 'अपना Google बैकअप मिटाएँ?';
+  String get deleteBackupTitle => 'अपना खाता और बैकअप मिटाएँ?';
 
   @override
-  String get deleteBackupDone => 'Google बैकअप मिट गया। आपका पेड़ इसी फ़ोन में है।';
+  String get deleteBackupDone => 'खाता और बैकअप मिट गए। आपका पेड़ इसी फ़ोन में है।';
 
   @override
   String get deleteBackupFailed =>
-      'मिटाना पूरा नहीं हुआ। आपका बैकअप अब भी Google Drive में हो सकता है, और आप साइन इन हैं।';
+      'मिटाना पूरा नहीं हुआ। आपका बैकअप अब भी ऑनलाइन हो सकता है, और आप साइन इन हैं।';
 
   @override
-  String get stillLinkedTitle => 'एक काम बाकी है';
+  String get userLeftTitle => 'एक काम बाकी है';
 
   @override
-  String get stillLinkedBody =>
-      'बैकअप मिट गया और आप साइन आउट हो गए, पर Habitree आपके Google खाते से अपनी पहुँच नहीं हटा पाया। इसे myaccount.google.com/connections पर हटाएँ। तब तक कोई दूसरा फ़ोन आपका पेड़ फिर से अपलोड कर सकता है।';
+  String get userLeftBody =>
+      'आपका बैकअप मिट गया और आप साइन आउट हो गए, पर आपका नाम और ईमेल अब भी Habitree के पास हैं। इन्हें भी हटाने के लिए फिर से साइन इन करके एक बार और मिटाएँ।';
 
   @override
   String get copyHabitsTitle => 'अपनी आदतें इस खाते में कॉपी करें?';
@@ -578,8 +577,7 @@ class L10nHi extends L10n {
   String get mergeTitle => 'क्या रखना है, चुनें';
 
   @override
-  String get mergeBodyCloud =>
-      'आपके Google बैकअप में पहले से एक पेड़ है। आपके चुनने तक कुछ नहीं बदलेगा।';
+  String get mergeBodyCloud => 'आपके बैकअप में पहले से एक पेड़ है। आपके चुनने तक कुछ नहीं बदलेगा।';
 
   @override
   String get mergeBodyFile =>
@@ -855,12 +853,12 @@ class L10nHi extends L10n {
 
   @override
   String copyHabitsBody(String from, String to) {
-    return 'इस फ़ोन का पिछला बैकअप $from पर था। आगे बढ़ने पर इसकी आदतें $to के Google Drive में कॉपी हो जाएँगी।';
+    return 'इस फ़ोन का पिछला बैकअप $from पर था। आगे बढ़ने पर इसकी आदतें $to के बैकअप में कॉपी हो जाएँगी।';
   }
 
   @override
   String deleteBackupBody(String email) {
-    return 'इससे $email के Google Drive का बैकअप मिट जाएगा, उस खाते तक Habitree की पहुँच हट जाएगी और आप साइन आउट हो जाएँगे। आपके बाकी फ़ोन सिंक करना बंद कर देंगे। इस फ़ोन का पेड़ यहीं रहेगा।';
+    return 'इससे $email का बैकअप और Habitree खाता मिट जाएगा। Google आपसे खाता एक बार फिर चुनने को कहेगा। आपके बाकी फ़ोन सिंक करना बंद कर देंगे। इस फ़ोन का पेड़ यहीं रहेगा।';
   }
 
   @override
@@ -1069,5 +1067,5 @@ class L10nHi extends L10n {
       'उस खाते में अभी Habitree का कोई बैकअप नहीं है। आप नई शुरुआत कर सकते हैं।';
 
   @override
-  String get mergeWaiting => 'आपके फ़ोन और Google बैकअप में अलग-अलग पेड़ हैं।';
+  String get mergeWaiting => 'आपके फ़ोन और बैकअप में अलग-अलग पेड़ हैं।';
 }

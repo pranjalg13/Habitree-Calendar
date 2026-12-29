@@ -876,7 +876,7 @@ abstract class L10n {
   /// No description provided for @accessEnded.
   ///
   /// In en, this message translates to:
-  /// **'Habitree can no longer open your Google Drive. Your progress is safe on this phone.'**
+  /// **'Your sign-in no longer works. Your progress is safe on this phone.'**
   String get accessEnded;
 
   /// No description provided for @signInAgain.
@@ -888,38 +888,38 @@ abstract class L10n {
   /// No description provided for @deleteBackup.
   ///
   /// In en, this message translates to:
-  /// **'Delete Google backup'**
+  /// **'Delete account and backup'**
   String get deleteBackup;
 
   /// No description provided for @deleteBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete your Google backup?'**
+  /// **'Delete your account and backup?'**
   String get deleteBackupTitle;
 
   /// No description provided for @deleteBackupDone.
   ///
   /// In en, this message translates to:
-  /// **'Google backup deleted. Your tree is still on this phone.'**
+  /// **'Account and backup deleted. Your tree is still on this phone.'**
   String get deleteBackupDone;
 
   /// No description provided for @deleteBackupFailed.
   ///
   /// In en, this message translates to:
-  /// **'Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.'**
+  /// **'Deleting did not finish. Your backup may still be online, and you are still signed in.'**
   String get deleteBackupFailed;
 
-  /// No description provided for @stillLinkedTitle.
+  /// No description provided for @userLeftTitle.
   ///
   /// In en, this message translates to:
   /// **'One step is left'**
-  String get stillLinkedTitle;
+  String get userLeftTitle;
 
-  /// No description provided for @stillLinkedBody.
+  /// No description provided for @userLeftBody.
   ///
   /// In en, this message translates to:
-  /// **'The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.'**
-  String get stillLinkedBody;
+  /// **'Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.'**
+  String get userLeftBody;
 
   /// No description provided for @copyHabitsTitle.
   ///
@@ -1206,7 +1206,7 @@ abstract class L10n {
   /// No description provided for @mergeBodyCloud.
   ///
   /// In en, this message translates to:
-  /// **'Your Google backup already has a tree in it. Nothing changes until you choose.'**
+  /// **'Your backup already has a tree in it. Nothing changes until you choose.'**
   String get mergeBodyCloud;
 
   /// No description provided for @mergeBodyFile.
@@ -1608,13 +1608,13 @@ abstract class L10n {
   /// No description provided for @copyHabitsBody.
   ///
   /// In en, this message translates to:
-  /// **'This phone was last backed up to {from}. If you continue, its habits are copied to the Google Drive of {to}.'**
+  /// **'This phone was last backed up to {from}. If you continue, its habits are copied to the backup of {to}.'**
   String copyHabitsBody(String from, String to);
 
   /// No description provided for @deleteBackupBody.
   ///
   /// In en, this message translates to:
-  /// **'This deletes the backup in the Google Drive of {email}, ends Habitree\'s access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.'**
+  /// **'This deletes the backup and the Habitree account of {email}. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.'**
   String deleteBackupBody(String email);
 
   /// No description provided for @lastSynced.
@@ -1812,7 +1812,7 @@ abstract class L10n {
   /// No description provided for @mergeWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Your phone and your Google backup have different trees.'**
+  /// **'Your phone and your backup have different trees.'**
   String get mergeWaiting;
 }
 

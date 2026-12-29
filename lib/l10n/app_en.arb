@@ -138,14 +138,14 @@
   "signOut": "Sign out",
   "signedOut": "Signed out. Your tree is still on this phone.",
   "backupStopped": "Backup has stopped",
-  "accessEnded": "Habitree can no longer open your Google Drive. Your progress is safe on this phone.",
+  "accessEnded": "Your sign-in no longer works. Your progress is safe on this phone.",
   "signInAgain": "Sign in again",
-  "deleteBackup": "Delete Google backup",
-  "deleteBackupTitle": "Delete your Google backup?",
-  "deleteBackupDone": "Google backup deleted. Your tree is still on this phone.",
-  "deleteBackupFailed": "Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.",
-  "stillLinkedTitle": "One step is left",
-  "stillLinkedBody": "The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.",
+  "deleteBackup": "Delete account and backup",
+  "deleteBackupTitle": "Delete your account and backup?",
+  "deleteBackupDone": "Account and backup deleted. Your tree is still on this phone.",
+  "deleteBackupFailed": "Deleting did not finish. Your backup may still be online, and you are still signed in.",
+  "userLeftTitle": "One step is left",
+  "userLeftBody": "Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.",
   "copyHabitsTitle": "Copy your habits to this account?",
   "copyHabits": "Copy habits",
   "signInFailed": "Google sign-in did not finish. Nothing was changed.",
@@ -193,7 +193,7 @@
   "savedCopies": "Copies saved on this phone",
   "savedCopiesNone": "Habitree saves a copy here before it replaces or combines anything.",
   "mergeTitle": "Choose what to keep",
-  "mergeBodyCloud": "Your Google backup already has a tree in it. Nothing changes until you choose.",
+  "mergeBodyCloud": "Your backup already has a tree in it. Nothing changes until you choose.",
   "mergeBodyFile": "This file has a tree in it, and so does your phone. Nothing changes until you choose.",
   "thisPhone": "This phone",
   "googleBackup": "Google backup",
@@ -479,7 +479,7 @@
       }
     }
   },
-  "copyHabitsBody": "This phone was last backed up to {from}. If you continue, its habits are copied to the Google Drive of {to}.",
+  "copyHabitsBody": "This phone was last backed up to {from}. If you continue, its habits are copied to the backup of {to}.",
   "@copyHabitsBody": {
     "placeholders": {
       "from": {
@@ -490,7 +490,7 @@
       }
     }
   },
-  "deleteBackupBody": "This deletes the backup in the Google Drive of {email}, ends Habitree's access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.",
+  "deleteBackupBody": "This deletes the backup and the Habitree account of {email}. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.",
   "@deleteBackupBody": {
     "placeholders": {
       "email": {
@@ -698,5 +698,5 @@
   "iconCup": "Cup",
   "iconDumbbell": "Dumbbell",
   "noBackupFound": "There is no Habitree backup in that account yet. You can start fresh.",
-  "mergeWaiting": "Your phone and your Google backup have different trees."
+  "mergeWaiting": "Your phone and your backup have different trees."
 }

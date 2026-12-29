@@ -155,11 +155,13 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     switch (result) {
       case DeleteBackupResult.done:
         showNote(context, l.deleteBackupDone);
+      case DeleteBackupResult.cancelled:
+        break;
       case DeleteBackupResult.failed:
         showNote(context, l.deleteBackupFailed);
-      case DeleteBackupResult.stillLinked:
-        // A dialog, because a note goes away before the address can be typed.
-        await showDialog<void>(context: context, builder: (_) => const _StillLinkedDialog());
+      case DeleteBackupResult.userLeft:
+        // A dialog, because a note goes away too soon for something that needs doing.
+        await showDialog<void>(context: context, builder: (_) => const _UserLeftDialog());
     }
   }
 
@@ -259,10 +261,6 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           _LinkRow(l.theme, value: _themeName(context, s.theme), onTap: _pickTheme),
           _LinkRow(l.exportData, onTap: _export),
           _LinkRow(l.importData, onTap: () => open(context, const ImportScreen())),
-          _LinkRow(
-            MaterialLocalizations.of(context).licensesPageTitle,
-            onTap: () => showLicensePage(context: context, applicationName: l.appName),
-          ),
         ],
       ),
     );
@@ -382,8 +380,8 @@ class _DeleteBackupDialog extends StatelessWidget {
   }
 }
 
-class _StillLinkedDialog extends StatelessWidget {
-  const _StillLinkedDialog();
+class _UserLeftDialog extends StatelessWidget {
+  const _UserLeftDialog();
 
   @override
   Widget build(BuildContext context) {
@@ -391,8 +389,8 @@ class _StillLinkedDialog extends StatelessWidget {
     return AlertDialog(
       backgroundColor: context.hb.surface,
       scrollable: true,
-      title: Text(l.stillLinkedTitle, style: display(22)),
-      content: Text(l.stillLinkedBody, style: text(16)),
+      title: Text(l.userLeftTitle, style: display(22)),
+      content: Text(l.userLeftBody, style: text(16)),
       actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
     );
   }

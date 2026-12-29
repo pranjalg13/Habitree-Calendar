@@ -8,47 +8,57 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// A cloud held in memory. Several fake devices can share one.
 class FakeCloud implements CloudStore {
-  final files = <String>[];
+  String? backup;
   Object? failRead;
   Object? failWrite;
   Object? failDelete;
   int writes = 0;
 
+  /// Whether someone else wrote since the last read.
+  bool _changed = false;
+
   /// Runs after a read has started, to act out a change made meanwhile.
   Future<void> Function()? duringRead;
 
   @override
-  Future<List<String>> read() async {
+  Future<String?> read() async {
     if (failRead != null) throw failRead!;
-    final copy = List.of(files);
+    final copy = backup;
     await duringRead?.call();
+    _changed = backup != copy;
     return copy;
   }
 
   @override
   Future<void> write(String text) async {
     if (failWrite != null) throw failWrite!;
+    if (_changed) {
+      _changed = false;
+      throw const CloudChanged();
+    }
     writes++;
-    files
-      ..clear()
-      ..add(text);
+    backup = text;
   }
 
   @override
   Future<void> delete() async {
     if (failDelete != null) throw failDelete!;
-    files.clear();
+    backup = null;
   }
 }
 
 class FakeAccount implements CloudAccount {
-  FakeAccount(this.cloud, {this.available = true});
+  FakeAccount(this.cloud, {this.isAvailable = true});
   final FakeCloud cloud;
+  bool isAvailable;
   @override
-  bool available;
+  Future<bool> get available async => isAvailable;
   String? email = 'someone@example.com';
   Object? failSignIn;
-  Object? failRevoke;
+  Object? failDeleteUser;
+
+  /// Whether the person picks the account again when asked.
+  bool confirmed = true;
 
   /// Clouds of further accounts, by email. Any other account has [cloud].
   final others = <String, FakeCloud>{};
@@ -75,9 +85,12 @@ class FakeAccount implements CloudAccount {
   }
 
   @override
-  Future<void> revoke() async {
-    log.add('revoke');
-    if (failRevoke != null) throw failRevoke!;
+  Future<bool> confirm() async => confirmed;
+
+  @override
+  Future<void> deleteUser() async {
+    log.add('delete user');
+    if (failDeleteUser != null) throw failDeleteUser!;
   }
 
   @override

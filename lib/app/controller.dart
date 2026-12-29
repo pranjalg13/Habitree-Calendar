@@ -51,13 +51,13 @@ class Welcome {
 
 enum KeepChoice { combine, phone, backup }
 
-/// [ended] means that Google no longer lets Habitree in, so only signing in again helps.
+/// [ended] means that the sign-in no longer works, so only signing in again helps.
 enum SyncState { off, idle, syncing, failed, ended }
 
 enum SignInResult { done, cancelled, failed, notSetUp }
 
-/// [stillLinked] means that the backup is gone but Google did not end the access.
-enum DeleteBackupResult { done, stillLinked, failed }
+/// [userLeft] means that the backup is gone but the sign-in itself could not be deleted.
+enum DeleteBackupResult { done, userLeft, cancelled, failed }
 
 /// Asks whether habits last synced with the account [from] may be copied to [to].
 typedef AskToCopy = Future<bool> Function(String from, String to);
@@ -470,7 +470,7 @@ class AppController extends ChangeNotifier {
   /// Signs in and syncs. If this phone last synced with another account, [askToCopy]
   /// decides whether its habits may go to the new one. Without an answer they stay here.
   Future<SignInResult> signIn({AskToCopy? askToCopy}) async {
-    if (!account.available) return SignInResult.notSetUp;
+    if (!await account.available) return SignInResult.notSetUp;
     if (_accountBusy) return SignInResult.cancelled;
     _accountBusy = true;
     var result = SignInResult.failed;
@@ -511,20 +511,22 @@ class AppController extends ChangeNotifier {
   }
 
   Future<bool> _mayCopy(String from, String to, AskToCopy? askToCopy) async {
-    final remote = _joined(await (await account.store()).read());
+    final remote = _decoded(await (await account.store()).read());
     // The next sync finds two different trees and asks what to do with them.
     if (remote != null && !remote.isEmpty && remote.treeId != _data.treeId) return true;
     return await askToCopy?.call(from, to) ?? false;
   }
 
-  /// Deletes the cloud copy, ends Habitree's access to the account and signs out. The
-  /// tree on this phone stays. If deleting fails, the person stays signed in.
+  /// Deletes the cloud copy and the person's sign-in with Habitree, after asking for the
+  /// account once more. The tree on this phone stays. If deleting the copy fails, the
+  /// person stays signed in.
   Future<DeleteBackupResult> deleteBackup() async {
     if (_accountBusy || _settings.account == null) return DeleteBackupResult.failed;
     _accountBusy = true;
     try {
       await _cloudQuiet();
       try {
+        if (!await account.confirm()) return DeleteBackupResult.cancelled;
         await (await account.store()).delete();
       } catch (e) {
         debugPrint('Deleting the backup failed: $e');
@@ -533,10 +535,10 @@ class AppController extends ChangeNotifier {
       }
       var result = DeleteBackupResult.done;
       try {
-        await account.revoke();
+        await account.deleteUser();
       } catch (e) {
-        debugPrint('Ending access failed: $e');
-        result = DeleteBackupResult.stillLinked;
+        debugPrint('Deleting the sign-in failed: $e');
+        result = DeleteBackupResult.userLeft;
       }
       await signOut();
       return result;
@@ -575,15 +577,7 @@ class AppController extends ChangeNotifier {
     });
   }
 
-  /// Every backup file found, as one tree, or null if there is none.
-  static Snapshot? _joined(List<String> texts) {
-    final found = [for (final text in texts) decodeSnapshot(text)];
-    if (found.isEmpty) return null;
-    final treeId = found.first.treeId;
-    return found
-        .skip(1)
-        .fold<Snapshot>(found.first, (a, b) => mergeSnapshots(a, b, treeId: treeId));
-  }
+  static Snapshot? _decoded(String? text) => text == null ? null : decodeSnapshot(text);
 
   /// Saved before anything is written, so that an upload cut short counts as well.
   Future<void> _rememberAccount(String email) async {
@@ -597,29 +591,40 @@ class AppController extends ChangeNotifier {
     await Future<void>.value();
     notifyListeners();
     try {
-      final cloud = await account.store();
-      final found = await cloud.read();
-      if (_settings.account != email) return;
-      final remote = _joined(found);
-      if (remote != null && remote.treeId != _data.treeId && needsChoice(remote)) {
-        _cloudConflict = remote;
-        _syncResult = SyncState.idle;
-        return;
+      for (var tries = 1; ; tries++) {
+        try {
+          await _syncOnce(email);
+          return;
+        } on CloudChanged {
+          // Another phone synced in between, so take its changes in as well.
+          if (tries == 3) rethrow;
+        }
       }
-      await _rememberAccount(email);
-      final String treeId = remote == null || remote.isEmpty ? _data.treeId : remote.treeId;
-      if (remote != null) await _mergeIn(remote, treeId);
-      final mine = _normalText(_data);
-      if (remote == null || found.length > 1 || mine != _normalText(remote)) {
-        await cloud.write(mine);
-      }
-      if (_settings.account != email) return;
-      _syncResult = SyncState.idle;
-      await _putSettings(_settings.copyWith(lastSynced: () => _clock().millisecondsSinceEpoch));
     } catch (e) {
       debugPrint('Sync failed: $e');
       _syncResult = e is CloudAccessEnded ? SyncState.ended : SyncState.failed;
     }
+  }
+
+  Future<void> _syncOnce(String email) async {
+    final cloud = await account.store();
+    final remote = _decoded(await cloud.read());
+    if (_settings.account != email) return;
+    if (remote != null && remote.treeId != _data.treeId && needsChoice(remote)) {
+      _cloudConflict = remote;
+      _syncResult = SyncState.idle;
+      return;
+    }
+    await _rememberAccount(email);
+    final String treeId = remote == null || remote.isEmpty ? _data.treeId : remote.treeId;
+    if (remote != null) await _mergeIn(remote, treeId);
+    final mine = _normalText(_data);
+    if (remote == null || mine != _normalText(remote)) {
+      await cloud.write(mine);
+    }
+    if (_settings.account != email) return;
+    _syncResult = SyncState.idle;
+    await _putSettings(_settings.copyWith(lastSynced: () => _clock().millisecondsSinceEpoch));
   }
 
   /// The same records always give the same text, whatever order they were saved in.

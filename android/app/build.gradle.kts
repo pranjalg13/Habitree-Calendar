@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Connects the app to a Firebase project. Without the file, everything but sign-in works.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "io.github.pranjalg13.habitree"
     // flutter_local_notifications needs 37.

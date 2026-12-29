@@ -182,7 +182,7 @@ void main() {
 
     testWidgets('a build without Google set up says so and still starts', (t) async {
       final phone = await launch(t, settings: fresh);
-      phone.device.account.available = false;
+      phone.device.account.isAvailable = false;
       await tapOn(t, find.text('Plant my seed'));
       await tapOn(t, find.text('Next'));
       await tapOn(t, find.text('Meditate'));
@@ -211,7 +211,7 @@ void main() {
     });
 
     testWidgets('restoring from Google brings the tree back', (t) async {
-      final cloud = FakeCloud()..files.add(encodeSnapshot(sampleData()));
+      final cloud = FakeCloud()..backup = encodeSnapshot(sampleData());
       await launch(t, settings: fresh, cloud: cloud);
       await tapOn(t, find.text('Restore a backup'));
       await tapOn(t, find.text('Continue with Google'));
@@ -512,14 +512,14 @@ void main() {
       final phone = await launch(t, data: sampleData(), home: home, cloud: cloud);
       await tapOn(t, find.text('Continue with Google'));
       expect(find.text('Backed up with Google'), findsOneWidget);
-      expect(cloud.files.length, 1);
+      expect(cloud.backup, isNotNull);
       cloud.failRead = StateError('offline');
       await tapOn(t, find.text('Sync now'));
       expect(find.text('Could not sync. Your progress is safe on this phone.'), findsOneWidget);
       await tapOn(t, find.text('Sign out'));
       expect(find.text('Not backed up'), findsOneWidget);
       expect(phone.device.app.ledger.points, 120);
-      expect(cloud.files.length, 1);
+      expect(cloud.backup, isNotNull);
     });
   });
 
@@ -571,7 +571,7 @@ void main() {
   });
 
   testWidgets('two different trees wait for a choice, then sync', (t) async {
-    final cloud = FakeCloud()..files.add(encodeSnapshot(other()));
+    final cloud = FakeCloud()..backup = encodeSnapshot(other());
     final phone = await launch(t, data: sampleData(), cloud: cloud);
     await tapOn(t, find.text('Settings'));
     await tapOn(t, find.text('Continue with Google'));
@@ -586,7 +586,7 @@ void main() {
     );
     expect(app.ledger.points, 130);
     expect(app.cloudConflict, isNull);
-    expect(decodeSnapshot(cloud.files.single).habits.length, 7);
+    expect(decodeSnapshot(cloud.backup!).habits.length, 7);
     expect(find.text('Choose what to keep'), findsNothing);
   });
 

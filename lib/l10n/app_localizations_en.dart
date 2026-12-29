@@ -410,31 +410,30 @@ class L10nEn extends L10n {
   String get backupStopped => 'Backup has stopped';
 
   @override
-  String get accessEnded =>
-      'Habitree can no longer open your Google Drive. Your progress is safe on this phone.';
+  String get accessEnded => 'Your sign-in no longer works. Your progress is safe on this phone.';
 
   @override
   String get signInAgain => 'Sign in again';
 
   @override
-  String get deleteBackup => 'Delete Google backup';
+  String get deleteBackup => 'Delete account and backup';
 
   @override
-  String get deleteBackupTitle => 'Delete your Google backup?';
+  String get deleteBackupTitle => 'Delete your account and backup?';
 
   @override
-  String get deleteBackupDone => 'Google backup deleted. Your tree is still on this phone.';
+  String get deleteBackupDone => 'Account and backup deleted. Your tree is still on this phone.';
 
   @override
   String get deleteBackupFailed =>
-      'Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.';
+      'Deleting did not finish. Your backup may still be online, and you are still signed in.';
 
   @override
-  String get stillLinkedTitle => 'One step is left';
+  String get userLeftTitle => 'One step is left';
 
   @override
-  String get stillLinkedBody =>
-      'The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.';
+  String get userLeftBody =>
+      'Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.';
 
   @override
   String get copyHabitsTitle => 'Copy your habits to this account?';
@@ -584,7 +583,7 @@ class L10nEn extends L10n {
 
   @override
   String get mergeBodyCloud =>
-      'Your Google backup already has a tree in it. Nothing changes until you choose.';
+      'Your backup already has a tree in it. Nothing changes until you choose.';
 
   @override
   String get mergeBodyFile =>
@@ -879,12 +878,12 @@ class L10nEn extends L10n {
 
   @override
   String copyHabitsBody(String from, String to) {
-    return 'This phone was last backed up to $from. If you continue, its habits are copied to the Google Drive of $to.';
+    return 'This phone was last backed up to $from. If you continue, its habits are copied to the backup of $to.';
   }
 
   @override
   String deleteBackupBody(String email) {
-    return 'This deletes the backup in the Google Drive of $email, ends Habitree\'s access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.';
+    return 'This deletes the backup and the Habitree account of $email. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.';
   }
 
   @override
@@ -1127,5 +1126,5 @@ class L10nEn extends L10n {
       'There is no Habitree backup in that account yet. You can start fresh.';
 
   @override
-  String get mergeWaiting => 'Your phone and your Google backup have different trees.';
+  String get mergeWaiting => 'Your phone and your backup have different trees.';
 }

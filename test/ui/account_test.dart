@@ -73,8 +73,8 @@ void main() {
     }
   });
 
-  group('Delete Google backup', () {
-    final action = find.text('Delete Google backup');
+  group('Delete account and backup', () {
+    final action = find.text('Delete account and backup');
 
     testWidgets('asks first, then keeps the tree on the phone', (t) async {
       final cloud = FakeCloud();
@@ -82,11 +82,11 @@ void main() {
       await tapOn(t, action);
       expect(find.textContaining('The tree on this phone stays'), findsOneWidget);
       await tapOn(t, find.text('Cancel'));
-      expect(cloud.files, isNotEmpty);
+      expect(cloud.backup, isNotNull);
       await tapOn(t, action);
       await tapOn(t, find.text('Delete'));
-      expect(cloud.files, isEmpty);
-      expect(find.textContaining('Google backup deleted'), findsOneWidget);
+      expect(cloud.backup, isNull);
+      expect(find.textContaining('Account and backup deleted'), findsOneWidget);
       expect(find.text('Not backed up'), findsOneWidget);
       expect(action, findsNothing);
       expect(phone.device.app.activeHabits.length, 5);
@@ -101,15 +101,15 @@ void main() {
       expect(find.text('Backed up with Google'), findsOneWidget);
     });
 
-    testWidgets('says where to remove access that is left', (t) async {
+    testWidgets('says how to finish if the account is left', (t) async {
       await signedIn(
         t,
         FakeCloud(),
-        then: (device) async => device.account.failRevoke = StateError('offline'),
+        then: (device) async => device.account.failDeleteUser = StateError('offline'),
       );
       await tapOn(t, action);
       await tapOn(t, find.text('Delete'));
-      expect(find.textContaining('myaccount.google.com/connections'), findsOneWidget);
+      expect(find.textContaining('name and email are still saved'), findsOneWidget);
       await tapOn(t, find.text('OK'));
       expect(find.text('Not backed up'), findsOneWidget);
     });
@@ -136,7 +136,7 @@ void main() {
     testWidgets('Import offers it too, and says if it did not help', (t) async {
       await signedIn(t, FakeCloud(), home: const ImportScreen(), then: ended);
       await tapOn(t, find.text('Sign in again'));
-      expect(find.textContaining('can no longer open your Google Drive'), findsOneWidget);
+      expect(find.textContaining('sign-in no longer works'), findsOneWidget);
     });
 
     for (final language in [AppLanguage.en, AppLanguage.hi]) {
@@ -149,7 +149,9 @@ void main() {
           textScale: 2,
           then: ended,
         );
-        final delete = language == AppLanguage.en ? 'Delete Google backup' : 'Google बैकअप मिटाएँ';
+        final delete = language == AppLanguage.en
+            ? 'Delete account and backup'
+            : 'खाता और बैकअप मिटाएँ';
         await tapOn(t, find.text(delete));
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(t.takeException(), isNull);

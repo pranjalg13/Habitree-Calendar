@@ -12,7 +12,7 @@ This is why a late sync, a deleted habit or an imported file cannot leave the nu
 | --- | --- | --- |
 | `lib/domain` | Rules, dates, merging, what to notify, what the widget shows, tree shape. Plain Dart. | Nothing |
 | `lib/data` | SQLite storage and settings | domain |
-| `lib/services` | Google Drive, notifications, files, the Android widget. Each is behind an interface, so tests can replace it. | domain, data |
+| `lib/services` | Firebase, notifications, files, the Android widget. Each is behind an interface, so tests can replace it. | domain, data |
 | `lib/app` | `AppController`, the only thing that changes state, and `Outside`, which keeps reminders and the widget in step | all of the above |
 | `lib/ui` | Screens, the theme and the drawing of the tree | all of the above |
 
@@ -36,7 +36,9 @@ Snapshot(treeId, habits, schedules, completions)
 
 ## Sync
 
-`CloudStore` has three operations: read the backup, write it and delete it. `DriveStore` implements them with one JSON file in the hidden app folder of the person's Google Drive.
+`CloudStore` has three operations: read the backup, write it and delete it. `FirestoreStore` implements them with one document per person, `users/<uid>`, which holds the whole backup compressed. One sync costs one read and at most one write. It talks to Firestore's web API, so the app does not carry Firestore's own offline database next to its own.
+
+A write names the version that was read. If another phone wrote in between, Firestore refuses it, and the sync reads and merges again, up to three times. `firestore.rules` lets each person reach only their own document.
 
 `mergeSnapshots` joins two histories record by record. The newer `updatedAt` wins. The order does not matter and repeating it changes nothing, so devices end up the same however they take turns. An edit is always stamped later than the version it changes, even if another device's clock runs fast.
 
@@ -44,11 +46,11 @@ Each tree has a `treeId`. Two devices with the same id merge silently. When the 
 
 Combining two unrelated trees keeps every habit from both. Two habits with the same name stay separate, because the app cannot know that they are the same.
 
-Signing out stops syncing and removes nothing. The phone remembers the last account it synced with. If someone then signs in with another one, the habits go there only after a yes, or after the choice between two different trees. No sync runs while the account changes, because Android gives tokens for whichever account is current.
+Signing out stops syncing and removes nothing. The phone remembers the last account it synced with. If someone then signs in with another one, the habits go there only after a yes, or after the choice between two different trees. No sync runs while the account changes, because Firebase only knows the current one.
 
-Deleting the backup goes in this order: wait for a running sync, delete the files, revoke access, sign out. If deleting fails, the person stays signed in. If only revoking fails, they are told how to remove the access by hand. Revoking ends syncing on their other phones too, so none of them uploads the tree again.
+Deleting goes in this order: wait for a running sync, ask for the account once more, delete the document, delete the Firebase user, sign out. If deleting the document fails, the person stays signed in. If only deleting the user fails, they are told how to finish. Another phone may hold a proof of sign-in that works for up to an hour longer, so a new document is only ever made with a fresh one. A deleted user cannot get that, so no old phone brings the backup back.
 
-When Drive refuses a token, `DriveStore` tries once more with a new one. If that is refused too, or Android has no token to give, the state is `SyncState.ended` and Settings offers to sign in again. Any other failure is tried again at the next sync.
+When Firestore refuses a token, `FirestoreStore` tries once more with a new one. If that is refused too, or Firebase no longer knows the user, the state is `SyncState.ended` and Settings offers to sign in again. Any other failure is tried again at the next sync.
 
 ## Reminders
 

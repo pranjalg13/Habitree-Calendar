@@ -48,7 +48,7 @@ void main() {
     test('asks, and copies after a yes', () async {
       expect(await phone.app.signIn(askToCopy: answer(true)), SignInResult.done);
       expect(asked, [(first, second)]);
-      expect(decodeSnapshot(otherCloud.files.single).habits.single.name, 'a');
+      expect(decodeSnapshot(otherCloud.backup!).habits.single.name, 'a');
       expect(phone.app.settings.account, second);
       expect(phone.app.settings.lastAccount, second);
     });
@@ -71,11 +71,11 @@ void main() {
     });
 
     test('asks when the backup there is the same tree', () async {
-      otherCloud.files.addAll(cloud.files);
+      otherCloud.backup = cloud.backup;
       await add(phone, 'b');
       expect(await phone.app.signIn(askToCopy: answer(false)), SignInResult.cancelled);
       expect(asked.length, 1);
-      expect(decodeSnapshot(otherCloud.files.single).habits.length, 1);
+      expect(decodeSnapshot(otherCloud.backup!).habits.length, 1);
     });
 
     test('leaves a different tree there to the usual choice', () async {
@@ -83,11 +83,11 @@ void main() {
       await add(tablet, 'b');
       await tablet.app.signIn();
       await tablet.close();
-      final before = otherCloud.files.single;
+      final before = otherCloud.backup;
       expect(await phone.app.signIn(askToCopy: answer(false)), SignInResult.done);
       expect(asked, isEmpty);
       expect(phone.app.cloudConflict, isNotNull);
-      expect(otherCloud.files.single, before);
+      expect(otherCloud.backup, before);
       // Nothing was synced yet, so the habits still belong with the first account.
       expect(phone.app.settings.lastAccount, first);
       await phone.app.resolveCloud(KeepChoice.phone);
@@ -185,7 +185,7 @@ void main() {
       };
       expect(await phone.app.signIn(), SignInResult.cancelled);
       await phone.app.sync();
-      expect(decodeSnapshot(cloud.files.single).habits.length, 2);
+      expect(decodeSnapshot(cloud.backup!).habits.length, 2);
     });
   });
 
@@ -198,14 +198,14 @@ void main() {
 
     test('empties the cloud, ends access, signs out and keeps the tree', () async {
       expect(await phone.app.deleteBackup(), DeleteBackupResult.done);
-      expect(cloud.files, isEmpty);
-      expect(phone.account.log, ['revoke', 'sign out']);
+      expect(cloud.backup, isNull);
+      expect(phone.account.log, ['delete user', 'sign out']);
       expect(phone.app.syncState, SyncState.off);
       expect(names(), {'a'});
       await add(phone, 'b');
       await phone.app.resume();
       await pumpEventQueue();
-      expect(cloud.files, isEmpty);
+      expect(cloud.backup, isNull);
     });
 
     test('waits for a running sync, so that it cannot bring the backup back', () async {
@@ -214,10 +214,18 @@ void main() {
       unawaited(phone.app.sync());
       final deleting = phone.app.deleteBackup();
       await pumpEventQueue();
-      expect(cloud.files, isNotEmpty);
+      expect(cloud.backup, isNotNull);
       reading.complete();
       expect(await deleting, DeleteBackupResult.done);
-      expect(cloud.files, isEmpty);
+      expect(cloud.backup, isNull);
+    });
+
+    test('nothing is deleted unless the account is picked once more', () async {
+      phone.account.confirmed = false;
+      expect(await phone.app.deleteBackup(), DeleteBackupResult.cancelled);
+      expect(cloud.backup, isNotNull);
+      expect(phone.account.log, isEmpty);
+      expect(phone.app.settings.account, first);
     });
 
     test('a failure keeps the person signed in', () async {
@@ -232,10 +240,10 @@ void main() {
     });
 
     test('signs out even if access could not be ended, and says so', () async {
-      phone.account.failRevoke = Exception('offline');
-      expect(await phone.app.deleteBackup(), DeleteBackupResult.stillLinked);
-      expect(cloud.files, isEmpty);
-      expect(phone.account.log, ['revoke', 'sign out']);
+      phone.account.failDeleteUser = Exception('offline');
+      expect(await phone.app.deleteBackup(), DeleteBackupResult.userLeft);
+      expect(cloud.backup, isNull);
+      expect(phone.account.log, ['delete user', 'sign out']);
       expect(phone.app.syncState, SyncState.off);
     });
   });
