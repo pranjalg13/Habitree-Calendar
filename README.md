@@ -47,7 +47,9 @@ Backups go into a hidden folder in the person's own Google Drive that only this 
 flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=1234-abc.apps.googleusercontent.com
 ```
 
-Without it, "Continue with Google" says that sign-in is not set up. A wrong SHA-1 or client ID often looks as if the person cancelled.
+Signing in with a different account than last time asks before any habits are copied there. "Delete Google backup" in Settings removes the backup, ends the app's access to the account and signs out. The tree on the phone stays.
+
+Without the client ID, "Continue with Google" says that sign-in is not set up. A wrong SHA-1 or client ID often looks as if the person cancelled.
 
 ### Make a release
 

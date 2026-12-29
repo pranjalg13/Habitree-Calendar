@@ -11,6 +11,7 @@ class FakeCloud implements CloudStore {
   final files = <String>[];
   Object? failRead;
   Object? failWrite;
+  Object? failDelete;
   int writes = 0;
 
   /// Runs after a read has started, to act out a change made meanwhile.
@@ -32,6 +33,12 @@ class FakeCloud implements CloudStore {
       ..clear()
       ..add(text);
   }
+
+  @override
+  Future<void> delete() async {
+    if (failDelete != null) throw failDelete!;
+    files.clear();
+  }
 }
 
 class FakeAccount implements CloudAccount {
@@ -41,17 +48,40 @@ class FakeAccount implements CloudAccount {
   bool available;
   String? email = 'someone@example.com';
   Object? failSignIn;
+  Object? failRevoke;
+
+  /// Clouds of further accounts, by email. Any other account has [cloud].
+  final others = <String, FakeCloud>{};
+
+  /// The account that Google gives access to, whatever the app believes.
+  String? current;
+  final log = <String>[];
+
+  /// Runs while the sign-in sheet is open.
+  Future<void> Function()? duringSignIn;
 
   @override
   Future<String?> signIn() async {
+    log.add('sign in');
+    await duringSignIn?.call();
     if (failSignIn != null) throw failSignIn!;
-    return email;
+    return current = email;
   }
 
   @override
-  Future<void> signOut() async {}
+  Future<void> signOut() async {
+    log.add('sign out');
+    current = null;
+  }
+
   @override
-  Future<CloudStore> store() async => cloud;
+  Future<void> revoke() async {
+    log.add('revoke');
+    if (failRevoke != null) throw failRevoke!;
+  }
+
+  @override
+  Future<CloudStore> store() async => others[current] ?? cloud;
 }
 
 /// One phone: its own database and clock.

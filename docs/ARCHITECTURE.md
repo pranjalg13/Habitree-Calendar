@@ -36,7 +36,7 @@ Snapshot(treeId, habits, schedules, completions)
 
 ## Sync
 
-`CloudStore` has two operations: read the backup and write it. `DriveStore` implements them with one JSON file in the hidden app folder of the person's Google Drive.
+`CloudStore` has three operations: read the backup, write it and delete it. `DriveStore` implements them with one JSON file in the hidden app folder of the person's Google Drive.
 
 `mergeSnapshots` joins two histories record by record. The newer `updatedAt` wins. The order does not matter and repeating it changes nothing, so devices end up the same however they take turns. An edit is always stamped later than the version it changes, even if another device's clock runs fast.
 
@@ -44,7 +44,11 @@ Each tree has a `treeId`. Two devices with the same id merge silently. When the 
 
 Combining two unrelated trees keeps every habit from both. Two habits with the same name stay separate, because the app cannot know that they are the same.
 
-Signing out stops syncing and removes nothing.
+Signing out stops syncing and removes nothing. The phone remembers the last account it synced with. If someone then signs in with another one, the habits go there only after a yes, or after the choice between two different trees. No sync runs while the account changes, because Android gives tokens for whichever account is current.
+
+Deleting the backup goes in this order: wait for a running sync, delete the files, revoke access, sign out. If deleting fails, the person stays signed in. If only revoking fails, they are told how to remove the access by hand. Revoking ends syncing on their other phones too, so none of them uploads the tree again.
+
+When Drive refuses a token, `DriveStore` tries once more with a new one. If that is refused too, or Android has no token to give, the state is `SyncState.ended` and Settings offers to sign in again. Any other failure is tried again at the next sync.
 
 ## Reminders
 

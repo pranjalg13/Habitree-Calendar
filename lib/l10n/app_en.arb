@@ -125,6 +125,17 @@
   "syncNow": "Sync now",
   "signOut": "Sign out",
   "signedOut": "Signed out. Your tree is still on this phone.",
+  "backupStopped": "Backup has stopped",
+  "accessEnded": "Habitree can no longer open your Google Drive. Your progress is safe on this phone.",
+  "signInAgain": "Sign in again",
+  "deleteBackup": "Delete Google backup",
+  "deleteBackupTitle": "Delete your Google backup?",
+  "deleteBackupDone": "Google backup deleted. Your tree is still on this phone.",
+  "deleteBackupFailed": "Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.",
+  "stillLinkedTitle": "One step is left",
+  "stillLinkedBody": "The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.",
+  "copyHabitsTitle": "Copy your habits to this account?",
+  "copyHabits": "Copy habits",
   "signInFailed": "Google sign-in did not finish. Nothing was changed.",
   "signInNotSetUp": "Google sign-in is not set up in this version of the app.",
   "language": "Language",
@@ -452,6 +463,25 @@
   "@eveningReminderBody": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "copyHabitsBody": "This phone was last backed up to {from}. If you continue, its habits are copied to the Google Drive of {to}.",
+  "@copyHabitsBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBackupBody": "This deletes the backup in the Google Drive of {email}, ends Habitree's access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.",
+  "@deleteBackupBody": {
+    "placeholders": {
+      "email": {
         "type": "String"
       }
     }

@@ -51,9 +51,16 @@ class Welcome {
 
 enum KeepChoice { combine, phone, backup }
 
-enum SyncState { off, idle, syncing, failed }
+/// [ended] means that Google no longer lets Habitree in, so only signing in again helps.
+enum SyncState { off, idle, syncing, failed, ended }
 
 enum SignInResult { done, cancelled, failed, notSetUp }
+
+/// [stillLinked] means that the backup is gone but Google did not end the access.
+enum DeleteBackupResult { done, stillLinked, failed }
+
+/// Asks whether habits last synced with the account [from] may be copied to [to].
+typedef AskToCopy = Future<bool> Function(String from, String to);
 
 /// Holds the current state and is the only thing that changes it.
 class AppController extends ChangeNotifier {
@@ -82,8 +89,15 @@ class AppController extends ChangeNotifier {
   late SchedulePlan _plan;
   Welcome? _welcome;
   Snapshot? _cloudConflict;
-  bool _syncFailed = false;
+
+  /// How the last sync went: idle, failed or ended.
+  SyncState _syncResult = SyncState.idle;
   Future<void>? _syncRunning;
+  Future<void>? _resolving;
+
+  /// True while the account may change. Nothing syncs until that has settled, because a
+  /// token asked for now could belong to the other account.
+  bool _accountBusy = false;
   Timer? _syncTimer;
   Timer? _midnight;
   bool _disposed = false;
@@ -105,9 +119,7 @@ class AppController extends ChangeNotifier {
       ? SyncState.off
       : _syncRunning != null
       ? SyncState.syncing
-      : _syncFailed
-      ? SyncState.failed
-      : SyncState.idle;
+      : _syncResult;
 
   Habit? habit(String id) {
     for (final h in _data.habits) {
@@ -447,25 +459,98 @@ class AppController extends ChangeNotifier {
 
   // --- Cloud --------------------------------------------------------------
 
-  Future<SignInResult> signIn() async {
+  /// Waits for work that writes to the cloud. Call with [_accountBusy] set, so that no
+  /// more of it starts.
+  Future<void> _cloudQuiet() async {
+    _syncTimer?.cancel();
+    await _resolving;
+    await _syncRunning;
+  }
+
+  /// Signs in and syncs. If this phone last synced with another account, [askToCopy]
+  /// decides whether its habits may go to the new one. Without an answer they stay here.
+  Future<SignInResult> signIn({AskToCopy? askToCopy}) async {
     if (!account.available) return SignInResult.notSetUp;
+    if (_accountBusy) return SignInResult.cancelled;
+    _accountBusy = true;
+    var result = SignInResult.failed;
     try {
-      final email = await account.signIn();
-      if (email == null) return SignInResult.cancelled;
-      await updateSettings((s) => s.copyWith(account: () => email, lastSynced: () => null));
+      await _cloudQuiet();
+      result = await _changeAccount(askToCopy);
     } catch (e) {
       debugPrint('Sign-in failed: $e');
-      return SignInResult.failed;
+    } finally {
+      _accountBusy = false;
     }
-    await sync();
+    if (result == SignInResult.done) {
+      await sync();
+    } else {
+      _syncSoon(); // For changes made while syncing was held back.
+    }
+    return result;
+  }
+
+  Future<SignInResult> _changeAccount(AskToCopy? askToCopy) async {
+    final email = await account.signIn();
+    if (email == null) return SignInResult.cancelled;
+    final last = _settings.lastAccount;
+    if (last != null && last != email && !_data.isEmpty) {
+      var allowed = false;
+      try {
+        allowed = await _mayCopy(last, email, askToCopy);
+      } finally {
+        // Also ends an older sign-in, as its next token could be for the new account.
+        if (!allowed) await signOut();
+      }
+      if (!allowed) return SignInResult.cancelled;
+    }
+    if (email != _settings.account) _cloudConflict = null;
+    _syncResult = SyncState.idle;
+    await updateSettings((s) => s.copyWith(account: () => email, lastSynced: () => null));
     return SignInResult.done;
+  }
+
+  Future<bool> _mayCopy(String from, String to, AskToCopy? askToCopy) async {
+    final remote = _joined(await (await account.store()).read());
+    // The next sync finds two different trees and asks what to do with them.
+    if (remote != null && !remote.isEmpty && remote.treeId != _data.treeId) return true;
+    return await askToCopy?.call(from, to) ?? false;
+  }
+
+  /// Deletes the cloud copy, ends Habitree's access to the account and signs out. The
+  /// tree on this phone stays. If deleting fails, the person stays signed in.
+  Future<DeleteBackupResult> deleteBackup() async {
+    if (_accountBusy || _settings.account == null) return DeleteBackupResult.failed;
+    _accountBusy = true;
+    try {
+      await _cloudQuiet();
+      try {
+        await (await account.store()).delete();
+      } catch (e) {
+        debugPrint('Deleting the backup failed: $e');
+        if (e is CloudAccessEnded) _syncResult = SyncState.ended;
+        return DeleteBackupResult.failed;
+      }
+      var result = DeleteBackupResult.done;
+      try {
+        await account.revoke();
+      } catch (e) {
+        debugPrint('Ending access failed: $e');
+        result = DeleteBackupResult.stillLinked;
+      }
+      await signOut();
+      return result;
+    } finally {
+      _accountBusy = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   /// Stops syncing. Nothing on this phone or in the cloud is removed.
   Future<void> signOut() async {
     _syncTimer?.cancel();
     _cloudConflict = null;
-    _syncFailed = false;
+    _syncResult = SyncState.idle;
     await updateSettings((s) => s.copyWith(account: () => null, lastSynced: () => null));
     try {
       await account.signOut();
@@ -482,10 +567,28 @@ class AppController extends ChangeNotifier {
 
   /// Brings this phone and the cloud copy together. Never throws: a failed sync leaves
   /// this phone untouched and is tried again later.
-  Future<void> sync() => _syncRunning ??= _sync().whenComplete(() {
-    _syncRunning = null;
-    if (!_disposed) notifyListeners();
-  });
+  Future<void> sync() {
+    if (_accountBusy) return Future.value();
+    return _syncRunning ??= _sync().whenComplete(() {
+      _syncRunning = null;
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  /// Every backup file found, as one tree, or null if there is none.
+  static Snapshot? _joined(List<String> texts) {
+    final found = [for (final text in texts) decodeSnapshot(text)];
+    if (found.isEmpty) return null;
+    final treeId = found.first.treeId;
+    return found
+        .skip(1)
+        .fold<Snapshot>(found.first, (a, b) => mergeSnapshots(a, b, treeId: treeId));
+  }
+
+  /// Saved before anything is written, so that an upload cut short counts as well.
+  Future<void> _rememberAccount(String email) async {
+    if (_settings.lastAccount != email) await _putSettings(_settings.copyWith(lastAccount: email));
+  }
 
   Future<void> _sync() async {
     final email = _settings.account;
@@ -495,20 +598,15 @@ class AppController extends ChangeNotifier {
     notifyListeners();
     try {
       final cloud = await account.store();
-      final found = [for (final text in await cloud.read()) decodeSnapshot(text)];
+      final found = await cloud.read();
       if (_settings.account != email) return;
-      final Snapshot? remote = found.isEmpty
-          ? null
-          : found
-                .skip(1)
-                .fold<Snapshot>(
-                  found.first,
-                  (a, b) => mergeSnapshots(a, b, treeId: found.first.treeId),
-                );
+      final remote = _joined(found);
       if (remote != null && remote.treeId != _data.treeId && needsChoice(remote)) {
         _cloudConflict = remote;
+        _syncResult = SyncState.idle;
         return;
       }
+      await _rememberAccount(email);
       final String treeId = remote == null || remote.isEmpty ? _data.treeId : remote.treeId;
       if (remote != null) await _mergeIn(remote, treeId);
       final mine = _normalText(_data);
@@ -516,11 +614,11 @@ class AppController extends ChangeNotifier {
         await cloud.write(mine);
       }
       if (_settings.account != email) return;
-      _syncFailed = false;
+      _syncResult = SyncState.idle;
       await _putSettings(_settings.copyWith(lastSynced: () => _clock().millisecondsSinceEpoch));
     } catch (e) {
       debugPrint('Sync failed: $e');
-      _syncFailed = true;
+      _syncResult = e is CloudAccessEnded ? SyncState.ended : SyncState.failed;
     }
   }
 
@@ -542,9 +640,17 @@ class AppController extends ChangeNotifier {
   }
 
   /// Settles [cloudConflict]. Both sides are copied to this phone first.
-  Future<void> resolveCloud(KeepChoice choice) async {
+  Future<void> resolveCloud(KeepChoice choice) {
+    if (_accountBusy) return Future.error(StateError('The account is changing'));
+    final work = _resolve(choice);
+    _resolving = work.then((_) {}, onError: (_) {});
+    return work;
+  }
+
+  Future<void> _resolve(KeepChoice choice) async {
     final remote = _cloudConflict!;
     await _keepCopies(remote);
+    await _rememberAccount(_settings.account!);
     switch (choice) {
       case KeepChoice.combine:
         await _replaceWith(mergeSnapshots(_data, remote, treeId: remote.treeId));

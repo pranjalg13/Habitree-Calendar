@@ -26,6 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   bool? _onTime;
   Quiet? _quiet;
   bool _signingIn = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -128,6 +129,39 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     AppTheme.light => context.l.themeLight,
     AppTheme.dark => context.l.themeDark,
   };
+
+  Future<void> _signIn() async {
+    setState(() => _signingIn = true);
+    await signInWithGoogle(context);
+    if (mounted) setState(() => _signingIn = false);
+  }
+
+  Future<void> _deleteBackup() async {
+    final app = context.app;
+    final l = context.l;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DeleteBackupDialog(app.settings.account ?? ''),
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _deleting = true);
+    var result = DeleteBackupResult.failed;
+    final ok = await saved(context, () async {
+      result = await app.deleteBackup();
+    }());
+    if (!mounted) return;
+    setState(() => _deleting = false);
+    if (!ok) return;
+    switch (result) {
+      case DeleteBackupResult.done:
+        showNote(context, l.deleteBackupDone);
+      case DeleteBackupResult.failed:
+        showNote(context, l.deleteBackupFailed);
+      case DeleteBackupResult.stillLinked:
+        // A dialog, because a note goes away before the address can be typed.
+        await showDialog<void>(context: context, builder: (_) => const _StillLinkedDialog());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -239,11 +273,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final l = context.l;
     final s = app.settings;
     final signedIn = s.account != null;
+    final ended = app.syncState == SyncState.ended;
+    final changing = _signingIn || _deleting;
     final synced = s.lastSynced == null ? null : DateTime.fromMillisecondsSinceEpoch(s.lastSynced!);
     final body = switch (app.syncState) {
       SyncState.off => l.notBackedUpBody,
       SyncState.syncing => l.syncing,
       SyncState.failed => l.syncFailed,
+      SyncState.ended => l.accessEnded,
       SyncState.idle when synced == null => s.account!,
       SyncState.idle => l.lastSynced(
         s.account!,
@@ -268,7 +305,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        signedIn ? l.backedUp : l.notBackedUp,
+                        ended
+                            ? l.backupStopped
+                            : signedIn
+                            ? l.backedUp
+                            : l.notBackedUp,
                         style: text(17, weight: 700, height: 1.38),
                       ),
                       Text(body, style: text(16, height: 1.38, color: c.inkMuted)),
@@ -279,35 +320,80 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             ],
           ),
           const SizedBox(height: 10),
-          if (!signedIn)
+          if (!signedIn || ended)
             HbButton(
-              l.continueWithGoogle,
+              signedIn ? l.signInAgain : l.continueWithGoogle,
               kind: ButtonKind.line,
               busy: _signingIn,
-              onPressed: () async {
-                setState(() => _signingIn = true);
-                await signInWithGoogle(context);
-                if (mounted) setState(() => _signingIn = false);
-              },
+              onPressed: _deleting ? null : _signIn,
             )
-          else ...[
+          else
             HbButton(
               l.syncNow,
               kind: ButtonKind.line,
               busy: app.syncState == SyncState.syncing,
-              onPressed: app.sync,
+              onPressed: changing ? null : app.sync,
             ),
+          if (signedIn) ...[
             HbButton(
               l.signOut,
               kind: ButtonKind.quiet,
-              onPressed: () async {
-                final ok = await saved(context, app.signOut());
-                if (ok && context.mounted) showNote(context, l.signedOut);
-              },
+              onPressed: changing
+                  ? null
+                  : () async {
+                      final ok = await saved(context, app.signOut());
+                      if (ok && context.mounted) showNote(context, l.signedOut);
+                    },
+            ),
+            HbButton(
+              l.deleteBackup,
+              kind: ButtonKind.quiet,
+              busy: _deleting,
+              onPressed: changing ? null : _deleteBackup,
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DeleteBackupDialog extends StatelessWidget {
+  const _DeleteBackupDialog(this.email);
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      backgroundColor: context.hb.surface,
+      scrollable: true,
+      title: Text(l.deleteBackupTitle, style: display(22)),
+      content: Text(l.deleteBackupBody(email), style: text(16)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.delete),
+        ),
+      ],
+    );
+  }
+}
+
+class _StillLinkedDialog extends StatelessWidget {
+  const _StillLinkedDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      backgroundColor: context.hb.surface,
+      scrollable: true,
+      title: Text(l.stillLinkedTitle, style: display(22)),
+      content: Text(l.stillLinkedBody, style: text(16)),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
     );
   }
 }

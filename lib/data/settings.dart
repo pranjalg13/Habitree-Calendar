@@ -20,6 +20,7 @@ class Settings {
     this.onboarded = false,
     this.lastOpened,
     this.account,
+    this.lastAccount,
     this.lastSynced,
   });
 
@@ -45,6 +46,10 @@ class Settings {
   /// Email of the signed-in Google account, or null.
   final String? account;
 
+  /// Email of the last account this phone synced with. Kept after signing out, so that
+  /// the habits do not move to someone else's account without a question.
+  final String? lastAccount;
+
   /// Milliseconds since the epoch.
   final int? lastSynced;
 
@@ -68,6 +73,7 @@ class Settings {
     bool? onboarded,
     int? lastOpened,
     String? Function()? account,
+    String? lastAccount,
     int? Function()? lastSynced,
   }) => Settings(
     language: language ?? this.language,
@@ -83,6 +89,7 @@ class Settings {
     onboarded: onboarded ?? this.onboarded,
     lastOpened: lastOpened ?? this.lastOpened,
     account: account == null ? this.account : account(),
+    lastAccount: lastAccount ?? this.lastAccount,
     lastSynced: lastSynced == null ? this.lastSynced : lastSynced(),
   );
 
@@ -100,6 +107,7 @@ class Settings {
     'onboarded': '$onboarded',
     'lastOpened': lastOpened?.toString(),
     'account': account,
+    'lastAccount': lastAccount,
     'lastSynced': lastSynced?.toString(),
   };
 
@@ -121,6 +129,8 @@ class Settings {
       onboarded: flag('onboarded', base.onboarded),
       lastOpened: int.tryParse(m['lastOpened'] ?? ''),
       account: m['account'],
+      // Settings saved by older versions only have the account.
+      lastAccount: m['lastAccount'] ?? m['account'],
       lastSynced: int.tryParse(m['lastSynced'] ?? ''),
     );
   }

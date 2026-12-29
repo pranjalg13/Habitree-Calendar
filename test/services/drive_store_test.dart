@@ -10,12 +10,13 @@ class FakeDrive {
   final files = <String, String>{};
   final log = <String>[];
   int status = 200;
+  String token = 'token';
   int _next = 1;
 
   late final client = MockClient((r) async {
     log.add('${r.method} ${r.url.path}');
     expect(r.url.host, 'www.googleapis.com');
-    expect(r.headers['Authorization'], 'Bearer token');
+    if (r.headers['Authorization'] != 'Bearer $token') return http.Response('no', 401);
     if (status != 200) return http.Response('no', status);
     final id = r.url.pathSegments.last;
     switch (r.method) {
@@ -76,8 +77,63 @@ void main() {
   });
 
   test('a refused request is an error, not an empty cloud', () async {
-    drive.status = 401;
-    await expectLater(store.read(), throwsA(isA<CloudException>()));
-    await expectLater(store.write('x'), throwsA(isA<CloudException>()));
+    drive.status = 403;
+    final refused = throwsA(allOf(isA<CloudException>(), isNot(isA<CloudAccessEnded>())));
+    await expectLater(store.read(), refused);
+    await expectLater(store.write('x'), refused);
+    await expectLater(store.delete(), refused);
+  });
+
+  test('deletes every file', () async {
+    drive.files.addAll({'x': '1', 'y': '2'});
+    await store.delete();
+    expect(drive.files, isEmpty);
+    await store.delete(); // Nothing left is fine too.
+  });
+
+  group('a token that Drive refuses', () {
+    late List<String> forgotten;
+    late String next;
+    setUp(() {
+      forgotten = [];
+      next = 'old';
+      store = DriveStore(() async => next, drive.client, (token) async {
+        forgotten.add(token);
+        next = 'token';
+      });
+      drive.files['x'] = '1';
+    });
+
+    test('is replaced once, and the work goes on', () async {
+      expect(await store.read(), ['1']);
+      expect(forgotten, ['old']);
+      next = 'old';
+      await store.write('2');
+      expect(drive.files, {'x': '2'});
+    });
+
+    test('means that access has ended if the new one is refused as well', () async {
+      drive.token = 'none';
+      await expectLater(store.read(), throwsA(isA<CloudAccessEnded>()));
+      expect(forgotten, ['old']);
+      expect(drive.log.length, 2);
+    });
+  });
+
+  test('revoking sends the token in the body only', () async {
+    late http.Request sent;
+    var status = 200;
+    final client = MockClient((r) async {
+      sent = r;
+      return http.Response('', status);
+    });
+    await revokeToken('s3cret/+', client);
+    expect((sent.method, '${sent.url}'), ('POST', 'https://oauth2.googleapis.com/revoke'));
+    expect(sent.bodyFields, {'token': 's3cret/+'});
+    status = 400;
+    await expectLater(
+      revokeToken('s3cret/+', client),
+      throwsA(isA<CloudException>().having((e) => '$e', 'text', isNot(contains('s3cret')))),
+    );
   });
 }
