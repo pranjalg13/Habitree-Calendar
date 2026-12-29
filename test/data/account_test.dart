@@ -152,6 +152,22 @@ void main() {
     expect(otherCloud.writes, 0);
   });
 
+  test(
+    'closed during the question, it does not sync to the new account at the next start',
+    () async {
+      await add(phone, 'a');
+      await phone.app.signIn();
+      // The backup stopped, someone else signed in, and then the app was closed.
+      phone.account.current = second;
+      await phone.reopen();
+      await add(phone, 'b');
+      await phone.app.sync();
+      expect(otherCloud.writes, 0);
+      expect(phone.app.syncState, SyncState.ended);
+      expect(names(), {'a', 'b'});
+    },
+  );
+
   group('while the account changes', () {
     test('a running sync ends before the sheet opens', () async {
       await add(phone, 'a');

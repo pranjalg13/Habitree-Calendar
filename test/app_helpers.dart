@@ -75,7 +75,8 @@ class FakeAccount implements CloudAccount {
     log.add('sign in');
     await duringSignIn?.call();
     if (failSignIn != null) throw failSignIn!;
-    return current = email;
+    // Closing the sheet leaves whoever was signed in before.
+    return email == null ? null : current = email;
   }
 
   @override
@@ -94,7 +95,10 @@ class FakeAccount implements CloudAccount {
   }
 
   @override
-  Future<CloudStore> store() async => others[current] ?? cloud;
+  Future<CloudStore> store(String email) async {
+    if (current != email) throw const CloudAccessEnded();
+    return others[email] ?? cloud;
+  }
 }
 
 /// One phone: its own database and clock.

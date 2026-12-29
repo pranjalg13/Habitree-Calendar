@@ -35,8 +35,11 @@ abstract interface class CloudAccount {
   /// Deletes the person's sign-in with Habitree, which holds their name and email.
   Future<void> deleteUser();
 
-  /// The signed-in person's store. Never shows any screens.
-  Future<CloudStore> store();
+  /// The store of the person who signed in as [email]. Never shows any screens.
+  ///
+  /// Throws [CloudAccessEnded] if someone else is signed in. That happens if the app is
+  /// closed between signing in and the question whether habits may go to that account.
+  Future<CloudStore> store(String email);
 }
 
 class CloudException implements Exception {
@@ -232,8 +235,9 @@ class GoogleAccount implements CloudAccount {
   Future<String?> signIn() async {
     final answer = await _ask();
     if (answer == null) return null;
-    await FirebaseAuth.instance.signInWithCredential(answer.credential);
-    return answer.email;
+    final result = await FirebaseAuth.instance.signInWithCredential(answer.credential);
+    // Firebase's own spelling, because [store] compares with it.
+    return result.user?.email ?? answer.email;
   }
 
   @override
@@ -261,9 +265,10 @@ class GoogleAccount implements CloudAccount {
   }
 
   @override
-  Future<CloudStore> store() async {
+  Future<CloudStore> store(String email) async {
     await _prepare();
     final user = _user;
+    if (user.email != email) throw const CloudAccessEnded();
     return FirestoreStore(
       project: Firebase.app().options.projectId,
       uid: user.uid,

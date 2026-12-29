@@ -511,7 +511,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<bool> _mayCopy(String from, String to, AskToCopy? askToCopy) async {
-    final remote = _decoded(await (await account.store()).read());
+    final remote = _decoded(await (await account.store(to)).read());
     // The next sync finds two different trees and asks what to do with them.
     if (remote != null && !remote.isEmpty && remote.treeId != _data.treeId) return true;
     return await askToCopy?.call(from, to) ?? false;
@@ -527,7 +527,7 @@ class AppController extends ChangeNotifier {
       await _cloudQuiet();
       try {
         if (!await account.confirm()) return DeleteBackupResult.cancelled;
-        await (await account.store()).delete();
+        await (await account.store(_settings.account!)).delete();
       } catch (e) {
         debugPrint('Deleting the backup failed: $e');
         if (e is CloudAccessEnded) _syncResult = SyncState.ended;
@@ -607,7 +607,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> _syncOnce(String email) async {
-    final cloud = await account.store();
+    final cloud = await account.store(email);
     final remote = _decoded(await cloud.read());
     if (_settings.account != email) return;
     if (remote != null && remote.treeId != _data.treeId && needsChoice(remote)) {
@@ -663,7 +663,7 @@ class AppController extends ChangeNotifier {
         await _replaceWith(remote);
       case KeepChoice.phone:
         // A new id, so other devices that followed the old copy are asked as well.
-        final cloud = await account.store();
+        final cloud = await account.store(_settings.account!);
         final mine = Snapshot(
           treeId: newId(),
           habits: _data.habits,
