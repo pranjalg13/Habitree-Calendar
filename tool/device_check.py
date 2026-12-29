@@ -142,7 +142,18 @@ bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pix
 # The sky at the top. Lower down a cloud may be drifting by.
 check("the app fills the space behind Android's bars", bars[0] == "d9eae4" and bars[2] == bars[3], bars)
 shell("input keyevent HOME")
-time.sleep(3)
+
+
+def stopped():
+    """Whether Android has told the app that it is out of sight. A slow emulator takes a while."""
+    return "mResumed=false mStopped=true" in shell(f"dumpsys activity {APP}/.MainActivity")
+
+
+begun = time.time()
+while not stopped() and time.time() - begun < 30:
+    time.sleep(0.5)
+print(f"     out of sight after {time.time() - begun:.1f} s: {stopped()}")
+time.sleep(1.5)
 check("the birds stop when the app is left", not app_audio(), app_audio()[:1])
 launch()
 check("and the app comes back", wait("0 of 1 habits") is not None)
