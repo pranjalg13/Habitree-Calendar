@@ -229,22 +229,27 @@ Future<Phone> launch(
   return phone;
 }
 
-/// Each round lets one step of real work finish, and a save takes many steps.
 /// Lets real database and file work finish, then the animations.
 ///
+/// Each round lets one step of real work finish, and a save takes many steps. How long a
+/// step takes depends on the machine, so this goes on while the app shows that it is busy,
+/// and until [until] holds.
+///
 /// With [moving], the scene on Today never stops, so nothing waits for it.
-Future<void> settle(WidgetTester tester, {bool moving = false}) async {
-  for (var i = 0; i < 60; i++) {
+Future<void> settle(WidgetTester tester, {bool moving = false, bool Function()? until}) async {
+  bool busy() =>
+      find.byType(CircularProgressIndicator).evaluate().isNotEmpty || !(until?.call() ?? true);
+  final time = Stopwatch()..start();
+  for (var i = 0; i < 25 || (busy() && time.elapsed < const Duration(seconds: 15)); i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 3)));
     await tester.pump(const Duration(milliseconds: 16));
-    if (i >= 24 && find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
   if (!moving) await tester.pumpAndSettle();
 }
 
-Future<void> tapOn(WidgetTester tester, Finder finder) async {
+Future<void> tapOn(WidgetTester tester, Finder finder, {bool Function()? until}) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
-  await settle(tester);
+  await settle(tester, until: until);
 }
