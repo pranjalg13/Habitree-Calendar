@@ -75,7 +75,6 @@ class FakeFiles implements Files {
 
 class FakeSounds implements Sounds {
   final heard = <String>[];
-  Background? playing;
   Quiet? isQuiet;
 
   @override
@@ -93,8 +92,6 @@ class FakeSounds implements Sounds {
   void fall() => heard.add('fall');
   @override
   void rustle() => heard.add('rustle');
-  @override
-  Future<void> background(Background? sound) async => playing = sound;
 }
 
 const sampleNames = ['Morning walk', 'Meditate', 'No sugar in tea', 'Gym', 'Read 10 pages'];

@@ -80,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _checkAllowed();
   }
 
-  void _set(Settings Function(Settings) change) =>
+  Future<bool> _set(Settings Function(Settings) change) =>
       saved(context, context.app.updateSettings(change));
 
   Future<void> _export() async {
@@ -211,12 +211,15 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             value: s.sounds,
             onChanged: (v) => _set((s) => s.copyWith(sounds: v)),
           ),
-          _SwitchRow(
-            l.birdsong,
-            l.birdsongBody,
-            value: s.birdsong,
-            onChanged: (v) => _set((s) => s.copyWith(birdsong: v)),
-          ),
+          if (s.sounds)
+            _VolumeRow(
+              s.soundVolume,
+              onChanged: (v) async {
+                final sounds = HabitreeScope.of(context).sounds;
+                if (!await _set((s) => s.copyWith(soundVolume: v))) return;
+                sounds.tick(3);
+              },
+            ),
           _Heading(l.yourTreeAndData),
           _LinkRow(l.howGrowthWorks, onTap: () => open(context, const GrowthScreen())),
           _LinkRow(l.theme, value: _themeName(context, s.theme), onTap: _pickTheme),
@@ -362,6 +365,46 @@ class _Line extends StatelessWidget {
       border: Border(bottom: BorderSide(color: context.hb.line)),
     ),
     child: child,
+  );
+}
+
+/// A slider that is saved, and heard, when it is let go.
+class _VolumeRow extends StatefulWidget {
+  const _VolumeRow(this.value, {required this.onChanged});
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_VolumeRow> createState() => _VolumeRowState();
+}
+
+class _VolumeRowState extends State<_VolumeRow> {
+  double? _dragged;
+
+  @override
+  Widget build(BuildContext context) => _Line(
+    child: Row(
+      children: [
+        ExcludeSemantics(
+          child: Text(context.l.soundVolume, style: text(17, weight: 500, height: 1.32)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: MergeSemantics(
+            child: Semantics(
+              label: context.l.soundVolume,
+              child: Slider(
+                min: .1,
+                divisions: 9,
+                value: (_dragged ?? widget.value).clamp(.1, 1),
+                onChanged: (v) => setState(() => _dragged = v),
+                onChangeEnd: widget.onChanged,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
 

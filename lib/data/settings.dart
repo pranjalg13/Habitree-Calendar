@@ -16,7 +16,7 @@ class Settings {
     this.namesOnWidget = false,
     this.movement = true,
     this.sounds = true,
-    this.birdsong = true,
+    this.soundVolume = .5,
     this.onboarded = false,
     this.lastOpened,
     this.account,
@@ -31,10 +31,12 @@ class Settings {
   final bool namesInNotifications;
   final bool namesOnWidget;
 
-  /// Whether the tree page moves, answers with sounds, and has birds in the background.
+  /// Whether the tree page moves, and answers with sounds.
   final bool movement;
   final bool sounds;
-  final bool birdsong;
+
+  /// From 0 to 1, on top of the phone's own media volume.
+  final double soundVolume;
   final bool onboarded;
 
   /// Day number of the last visit, used to greet someone after a missed day.
@@ -62,7 +64,7 @@ class Settings {
     bool? namesOnWidget,
     bool? movement,
     bool? sounds,
-    bool? birdsong,
+    double? soundVolume,
     bool? onboarded,
     int? lastOpened,
     String? Function()? account,
@@ -77,7 +79,7 @@ class Settings {
     namesOnWidget: namesOnWidget ?? this.namesOnWidget,
     movement: movement ?? this.movement,
     sounds: sounds ?? this.sounds,
-    birdsong: birdsong ?? this.birdsong,
+    soundVolume: soundVolume ?? this.soundVolume,
     onboarded: onboarded ?? this.onboarded,
     lastOpened: lastOpened ?? this.lastOpened,
     account: account == null ? this.account : account(),
@@ -94,7 +96,7 @@ class Settings {
     'namesOnWidget': '$namesOnWidget',
     'movement': '$movement',
     'sounds': '$sounds',
-    'birdsong': '$birdsong',
+    'soundVolume': '$soundVolume',
     'onboarded': '$onboarded',
     'lastOpened': lastOpened?.toString(),
     'account': account,
@@ -115,7 +117,7 @@ class Settings {
       namesOnWidget: flag('namesOnWidget', base.namesOnWidget),
       movement: flag('movement', base.movement),
       sounds: flag('sounds', base.sounds),
-      birdsong: flag('birdsong', base.birdsong),
+      soundVolume: (double.tryParse(m['soundVolume'] ?? '') ?? base.soundVolume).clamp(0, 1),
       onboarded: flag('onboarded', base.onboarded),
       lastOpened: int.tryParse(m['lastOpened'] ?? ''),
       account: m['account'],

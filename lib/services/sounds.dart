@@ -1,14 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// What plays on and on while the tree is on screen.
-enum Background { birds, crickets }
-
 /// Why the phone lets nothing be heard.
-enum Quiet { silent, volume }
+enum Quiet { silent, doNotDisturb, volume }
 
 /// The sounds of the tree page. None of them may ever get in the way of the app, so
 /// nothing here throws.
@@ -27,54 +25,39 @@ abstract interface class Sounds {
   void fall();
   void rustle();
 
-  /// Changes what plays in the background, or stops it with null.
-  Future<void> background(Background? sound);
-
   /// Why nothing can be heard at the moment, or null if the phone is set for it.
   Future<Quiet?> quiet();
 }
 
 /// How the phone is set at this moment.
-typedef PhoneState = ({bool silent, bool music, bool volumeOff});
+typedef PhoneState = ({bool silent, bool blocked, bool volumeOff});
 
 /// The part that makes noise, apart from the rules about when to.
 abstract interface class SoundOutput {
   Future<void> load(String name);
-  Future<void> once(String name);
 
-  /// Starts [name] over and over, without any volume yet.
-  Future<void> loop(String name);
-  Future<void> loopVolume(double volume);
-  Future<void> stopLoop();
+  /// Plays [name] once, at a [gain] from 0 to 1.
+  Future<void> once(String name, double gain);
 }
 
 class PhoneSounds implements Sounds {
-  PhoneSounds({SoundOutput? output, Future<PhoneState> Function()? phone})
+  /// [volume] gives the person's choice, from 0 to 1, each time something is played.
+  PhoneSounds({required this._volume, SoundOutput? output, Future<PhoneState> Function()? phone})
     : _out = output ?? _Players(),
-      _phone = phone ?? _askPhone {
-    // Android says when the ringer is switched to silent or back.
-    _channel.setMethodCallHandler((_) => _follow());
-  }
+      _phone = phone ?? _askPhone;
 
   static const _channel = MethodChannel('habitree/sound');
   static const int _notes = 9;
 
-  /// How long the app's own sounds may ring on. Android counts them as music too.
-  static const _ringsFor = Duration(seconds: 5);
-
+  final double Function() _volume;
   final SoundOutput _out;
   final Future<PhoneState> Function() _phone;
-  final _sinceOwn = Stopwatch();
-  Background? _want;
-  Background? _playing;
-  Future<void>? _following;
-  bool _again = false;
 
   static Future<PhoneState> _askPhone() async {
     final m = await _channel.invokeMapMethod<String, bool>('state');
     return (
       silent: m?['silent'] ?? false,
-      music: m?['music'] ?? false,
+      blocked: m?['blocked'] ?? false,
       volumeOff: m?['volumeOff'] ?? false,
     );
   }
@@ -105,11 +88,10 @@ class PhoneSounds implements Sounds {
 
   void _once(String name) => unawaited(
     _safely(() async {
-      if ((await _phone()).silent) return;
-      _sinceOwn
-        ..reset()
-        ..start();
-      await _out.once(name);
+      final phone = await _phone();
+      if (phone.silent || phone.blocked) return;
+      // Ears hear loudness on a curve, so half on the slider is about a third of the gain.
+      await _out.once(name, math.pow(_volume(), 1.5).toDouble());
     }),
   );
 
@@ -119,64 +101,14 @@ class PhoneSounds implements Sounds {
       final phone = await _phone();
       return phone.silent
           ? Quiet.silent
+          : phone.blocked
+          ? Quiet.doNotDisturb
           : phone.volumeOff
           ? Quiet.volume
           : null;
     } catch (e) {
       debugPrint('Sound failed: $e');
       return null;
-    }
-  }
-
-  @override
-  Future<void> background(Background? sound) {
-    _want = sound;
-    return _follow();
-  }
-
-  /// Brings what plays in line with what is wanted. One run at a time: a call that comes
-  /// during a run makes it look once more.
-  Future<void> _follow() {
-    _again = true;
-    return _following ??= _safely(() async {
-      while (_again) {
-        _again = false;
-        await _change();
-      }
-    }).whenComplete(() => _following = null);
-  }
-
-  Future<void> _change() async {
-    var target = _want;
-    if (target != null) {
-      final phone = await _phone();
-      final own = _playing != null || (_sinceOwn.isRunning && _sinceOwn.elapsed < _ringsFor);
-      // Birds would only disturb someone who is already listening to something.
-      if (phone.silent || (phone.music && !own)) target = null;
-    }
-    if (target == _playing) return;
-    if (_playing != null) {
-      for (var v = .8; v > 0 && _want != _playing; v -= .2) {
-        await _out.loopVolume(v);
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-      _playing = null;
-      _sinceOwn
-        ..reset()
-        ..start();
-      await _out.stopLoop();
-    }
-    if (target == null || target != _want) return;
-    _playing = target;
-    try {
-      await _out.loop(target.name);
-    } catch (_) {
-      _playing = null;
-      rethrow;
-    }
-    for (var v = .05; v < 1.01 && _want == target; v += .05) {
-      await _out.loopVolume(v);
-      await Future<void>.delayed(const Duration(milliseconds: 70));
     }
   }
 
@@ -191,7 +123,6 @@ class PhoneSounds implements Sounds {
 
 class _Players implements SoundOutput {
   final _players = <String, Future<AudioPlayer>>{};
-  AudioPlayer? _loop;
 
   /// Plays along with other apps instead of pausing them.
   static final _context = AudioContext(
@@ -224,25 +155,10 @@ class _Players implements SoundOutput {
   Future<void> load(String name) => _player(name);
 
   @override
-  Future<void> once(String name) async {
+  Future<void> once(String name, double gain) async {
     final player = await _player(name);
     await player.stop();
+    await player.setVolume(gain);
     await player.resume();
   }
-
-  @override
-  Future<void> loop(String name) async {
-    final player = _loop ??= _newPlayer();
-    await player.setAudioContext(_context);
-    await player.setReleaseMode(ReleaseMode.loop);
-    await player.setVolume(0);
-    await player.setSource(AssetSource('sounds/$name.ogg'));
-    await player.resume();
-  }
-
-  @override
-  Future<void> loopVolume(double volume) async => _loop?.setVolume(volume.clamp(0, 1));
-
-  @override
-  Future<void> stopLoop() async => _loop?.stop();
 }

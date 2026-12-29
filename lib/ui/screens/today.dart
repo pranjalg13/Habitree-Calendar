@@ -26,10 +26,7 @@ class TodayScreen extends StatelessWidget {
         constraints: BoxConstraints(minHeight: box.maxHeight),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Birdsong(child: _Header()),
-            _Sheet(),
-          ],
+          children: [_Header(), _Sheet()],
         ),
       ),
     ),

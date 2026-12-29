@@ -117,15 +117,8 @@ def app_audio():
     return [x.strip() for x in tracks if pid and re.search(rf"\byes\s+{pid}\b", x)]
 
 
-begun = time.time()
-while not app_audio() and time.time() - begun < 20:
-    time.sleep(1)
-print(f"     birds after {time.time() - begun:.0f} s", app_audio()[:1])
-check(
-    "birds play on Today",
-    bool(app_audio()),
-    "" if app_audio() else shell("dumpsys media.audio_flinger | grep -iE 'active|tracks|yes' | head -60"),
-)
+time.sleep(3)
+check("nothing plays by itself on Today", not app_audio(), app_audio()[:1])
 first = adb("exec-out", "screencap", binary=True)
 time.sleep(1)
 check("the scene moves", first != adb("exec-out", "screencap", binary=True))
@@ -143,26 +136,16 @@ bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pix
 check("the app fills the space behind Android's bars", bars[0] == "d9eae4" and bars[2] == bars[3], bars)
 shell("input keyevent HOME")
 
-
-def stopped():
-    """Whether Android has told the app that it is out of sight. A slow emulator takes a while."""
-    return "mResumed=false mStopped=true" in shell(f"dumpsys activity {APP}/.MainActivity")
-
-
-begun = time.time()
-while not stopped() and time.time() - begun < 30:
-    time.sleep(0.5)
-print(f"     out of sight after {time.time() - begun:.1f} s: {stopped()}")
-time.sleep(1.5)
-check("the birds stop when the app is left", not app_audio(), app_audio()[:1])
+time.sleep(3)
 launch()
 check("and the app comes back", wait("0 of 1 habits") is not None)
 time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
 check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")
 
+
 def heard(pattern):
-    """Taps something and says how many of the app's tracks sound right after, birds included.
+    """Taps something and says whether one of the app's tracks starts to sound right after.
     Its own tap, because the usual one waits longer than a note lasts."""
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(pattern).get("bounds")))
     before = {x.split()[0] for x in app_audio()}
@@ -177,6 +160,17 @@ def heard(pattern):
 check("tapping the tree is heard", heard("^ *Your tree"))
 time.sleep(3)
 check("a tick is heard", heard("Meditate"))
+time.sleep(3)
+shell("cmd notification set_dnd priority")
+time.sleep(3)
+check("Do Not Disturb is on", shell("settings get global zen_mode").strip() == "1")
+check("tapping the tree is heard during Do Not Disturb", heard("^ *Your tree"))
+shell("cmd notification set_dnd none")
+time.sleep(3)
+check("a Do Not Disturb that blocks everything also quiets the tree", not heard("^ *Your tree"))
+tap("^ *Your tree")
+check("and the app says why", wait("Do Not Disturb is blocking") is not None)
+shell("cmd notification set_dnd off")
 time.sleep(4)
 check("ticking works", wait("1 of 1 habits") is not None)
 picture("4-ticked")

@@ -999,23 +999,23 @@ abstract class L10n {
   /// **'Your phone is on silent or vibrate, so the tree is quiet too.'**
   String get quietSilent;
 
+  /// No description provided for @quietDoNotDisturb.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb is blocking all media on your phone, so the tree is quiet too.'**
+  String get quietDoNotDisturb;
+
   /// No description provided for @quietVolume.
   ///
   /// In en, this message translates to:
   /// **'Your phone\'s media volume is all the way down.'**
   String get quietVolume;
 
-  /// No description provided for @birdsong.
+  /// No description provided for @soundVolume.
   ///
   /// In en, this message translates to:
-  /// **'Birdsong'**
-  String get birdsong;
-
-  /// No description provided for @birdsongBody.
-  ///
-  /// In en, this message translates to:
-  /// **'In the background, or crickets in the dark theme'**
-  String get birdsongBody;
+  /// **'Sound volume'**
+  String get soundVolume;
 
   /// No description provided for @yourTreeAndData.
   ///

@@ -468,13 +468,14 @@ class L10nHi extends L10n {
   String get quietSilent => 'आपका फ़ोन साइलेंट या वाइब्रेट पर है, इसलिए पेड़ भी चुप है।';
 
   @override
+  String get quietDoNotDisturb =>
+      'आपके फ़ोन का \'परेशान न करें\' मोड हर आवाज़ रोक रहा है, इसलिए पेड़ भी चुप है।';
+
+  @override
   String get quietVolume => 'आपके फ़ोन का मीडिया वॉल्यूम पूरी तरह बंद है।';
 
   @override
-  String get birdsong => 'पक्षियों की चहचहाहट';
-
-  @override
-  String get birdsongBody => 'पीछे धीमे-धीमे, या गहरी थीम में झींगुर';
+  String get soundVolume => 'आवाज़ का स्तर';
 
   @override
   String get yourTreeAndData => 'आपका पेड़ और डेटा';

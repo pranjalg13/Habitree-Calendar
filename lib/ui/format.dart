@@ -36,6 +36,7 @@ extension FormatContext on BuildContext {
 
   String quietWords(Quiet quiet) => switch (quiet) {
     Quiet.silent => l.quietSilent,
+    Quiet.doNotDisturb => l.quietDoNotDisturb,
     Quiet.volume => l.quietVolume,
   };
 

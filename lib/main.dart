@@ -82,7 +82,7 @@ class _Start extends StatefulWidget {
 class _StartState extends State<_Start> {
   final _reminders = LocalReminders();
   final _files = PhoneFiles();
-  final _sounds = PhoneSounds();
+  late final _sounds = PhoneSounds(volume: () => (_app?.settings ?? const Settings()).soundVolume);
   AppController? _app;
   bool _failed = false;
 

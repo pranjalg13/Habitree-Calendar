@@ -4,8 +4,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/tree_shape.dart';
-import '../../services/sounds.dart';
-import '../scope.dart';
 import '../theme.dart';
 import 'tree.dart';
 
@@ -459,65 +457,4 @@ class _LivingPainter extends CustomPainter {
       old.left != left ||
       old.bottom != bottom ||
       old.treeSize != treeSize;
-}
-
-/// Plays birds, or crickets in the dark theme, while [child] is on screen and the app is
-/// in front.
-class Birdsong extends StatefulWidget {
-  const Birdsong({super.key, required this.child});
-  final Widget child;
-
-  @override
-  State<Birdsong> createState() => _BirdsongState();
-}
-
-class _BirdsongState extends State<Birdsong> with WidgetsBindingObserver {
-  late Sounds _sounds;
-  Background? _asked;
-  bool _inFront = true;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    final state = WidgetsBinding.instance.lifecycleState;
-    _inFront = state == null || state == AppLifecycleState.resumed;
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Inactive is also when the notification shade is pulled down, so that changes nothing.
-    if (state == AppLifecycleState.inactive) return;
-    _inFront = state == AppLifecycleState.resumed;
-    _listen();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sounds = HabitreeScope.of(context).sounds;
-    _listen();
-  }
-
-  void _listen() {
-    // Flutter stops the tickers of a page that another one covers.
-    final wanted = _inFront && context.app.settings.birdsong && TickerMode.valuesOf(context).enabled
-        ? Theme.of(context).brightness == Brightness.dark
-              ? Background.crickets
-              : Background.birds
-        : null;
-    if (wanted == _asked) return;
-    _asked = wanted;
-    _sounds.background(wanted);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    if (_asked != null) _sounds.background(null);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

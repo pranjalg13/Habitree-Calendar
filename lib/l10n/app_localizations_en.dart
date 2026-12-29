@@ -470,13 +470,14 @@ class L10nEn extends L10n {
   String get quietSilent => 'Your phone is on silent or vibrate, so the tree is quiet too.';
 
   @override
+  String get quietDoNotDisturb =>
+      'Do Not Disturb is blocking all media on your phone, so the tree is quiet too.';
+
+  @override
   String get quietVolume => 'Your phone\'s media volume is all the way down.';
 
   @override
-  String get birdsong => 'Birdsong';
-
-  @override
-  String get birdsongBody => 'In the background, or crickets in the dark theme';
+  String get soundVolume => 'Sound volume';
 
   @override
   String get yourTreeAndData => 'Your tree and data';
