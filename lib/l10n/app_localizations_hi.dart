@@ -387,6 +387,42 @@ class L10nHi extends L10n {
   String get signedOut => 'साइन आउट हो गया। आपका पेड़ इसी फ़ोन में है।';
 
   @override
+  String get backupStopped => 'बैकअप रुक गया है';
+
+  @override
+  String get accessEnded =>
+      'Habitree अब आपका Google Drive नहीं खोल सकता। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
+
+  @override
+  String get signInAgain => 'फिर से साइन इन करें';
+
+  @override
+  String get deleteBackup => 'Google बैकअप मिटाएँ';
+
+  @override
+  String get deleteBackupTitle => 'अपना Google बैकअप मिटाएँ?';
+
+  @override
+  String get deleteBackupDone => 'Google बैकअप मिट गया। आपका पेड़ इसी फ़ोन में है।';
+
+  @override
+  String get deleteBackupFailed =>
+      'मिटाना पूरा नहीं हुआ। आपका बैकअप अब भी Google Drive में हो सकता है, और आप साइन इन हैं।';
+
+  @override
+  String get stillLinkedTitle => 'एक काम बाकी है';
+
+  @override
+  String get stillLinkedBody =>
+      'बैकअप मिट गया और आप साइन आउट हो गए, पर Habitree आपके Google खाते से अपनी पहुँच नहीं हटा पाया। इसे myaccount.google.com/connections पर हटाएँ। तब तक कोई दूसरा फ़ोन आपका पेड़ फिर से अपलोड कर सकता है।';
+
+  @override
+  String get copyHabitsTitle => 'अपनी आदतें इस खाते में कॉपी करें?';
+
+  @override
+  String get copyHabits => 'आदतें कॉपी करें';
+
+  @override
   String get signInFailed => 'Google साइन-इन पूरा नहीं हुआ। कुछ नहीं बदला।';
 
   @override
@@ -790,6 +826,16 @@ class L10nHi extends L10n {
   @override
   String eveningReminderBody(String time) {
     return '$time, सिर्फ़ जब आदतें बाकी हों';
+  }
+
+  @override
+  String copyHabitsBody(String from, String to) {
+    return 'इस फ़ोन का पिछला बैकअप $from पर था। आगे बढ़ने पर इसकी आदतें $to के Google Drive में कॉपी हो जाएँगी।';
+  }
+
+  @override
+  String deleteBackupBody(String email) {
+    return 'इससे $email के Google Drive का बैकअप मिट जाएगा, उस खाते तक Habitree की पहुँच हट जाएगी और आप साइन आउट हो जाएँगे। आपके बाकी फ़ोन सिंक करना बंद कर देंगे। इस फ़ोन का पेड़ यहीं रहेगा।';
   }
 
   @override

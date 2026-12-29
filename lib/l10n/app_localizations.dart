@@ -837,6 +837,72 @@ abstract class L10n {
   /// **'Signed out. Your tree is still on this phone.'**
   String get signedOut;
 
+  /// No description provided for @backupStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup has stopped'**
+  String get backupStopped;
+
+  /// No description provided for @accessEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Habitree can no longer open your Google Drive. Your progress is safe on this phone.'**
+  String get accessEnded;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @deleteBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Google backup'**
+  String get deleteBackup;
+
+  /// No description provided for @deleteBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your Google backup?'**
+  String get deleteBackupTitle;
+
+  /// No description provided for @deleteBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Google backup deleted. Your tree is still on this phone.'**
+  String get deleteBackupDone;
+
+  /// No description provided for @deleteBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.'**
+  String get deleteBackupFailed;
+
+  /// No description provided for @stillLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One step is left'**
+  String get stillLinkedTitle;
+
+  /// No description provided for @stillLinkedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.'**
+  String get stillLinkedBody;
+
+  /// No description provided for @copyHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your habits to this account?'**
+  String get copyHabitsTitle;
+
+  /// No description provided for @copyHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy habits'**
+  String get copyHabits;
+
   /// No description provided for @signInFailed.
   ///
   /// In en, this message translates to:
@@ -1496,6 +1562,18 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{time}, only if habits are left'**
   String eveningReminderBody(String time);
+
+  /// No description provided for @copyHabitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was last backed up to {from}. If you continue, its habits are copied to the Google Drive of {to}.'**
+  String copyHabitsBody(String from, String to);
+
+  /// No description provided for @deleteBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the backup in the Google Drive of {email}, ends Habitree\'s access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.'**
+  String deleteBackupBody(String email);
 
   /// No description provided for @lastSynced.
   ///

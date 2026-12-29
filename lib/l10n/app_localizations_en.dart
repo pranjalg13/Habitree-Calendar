@@ -388,6 +388,42 @@ class L10nEn extends L10n {
   String get signedOut => 'Signed out. Your tree is still on this phone.';
 
   @override
+  String get backupStopped => 'Backup has stopped';
+
+  @override
+  String get accessEnded =>
+      'Habitree can no longer open your Google Drive. Your progress is safe on this phone.';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get deleteBackup => 'Delete Google backup';
+
+  @override
+  String get deleteBackupTitle => 'Delete your Google backup?';
+
+  @override
+  String get deleteBackupDone => 'Google backup deleted. Your tree is still on this phone.';
+
+  @override
+  String get deleteBackupFailed =>
+      'Deleting did not finish. Your backup may still be in Google Drive, and you are still signed in.';
+
+  @override
+  String get stillLinkedTitle => 'One step is left';
+
+  @override
+  String get stillLinkedBody =>
+      'The backup is deleted and you are signed out, but Habitree could not end its access to your Google account. Remove it at myaccount.google.com/connections. Until then, another phone could upload your tree again.';
+
+  @override
+  String get copyHabitsTitle => 'Copy your habits to this account?';
+
+  @override
+  String get copyHabits => 'Copy habits';
+
+  @override
   String get signInFailed => 'Google sign-in did not finish. Nothing was changed.';
 
   @override
@@ -813,6 +849,16 @@ class L10nEn extends L10n {
   @override
   String eveningReminderBody(String time) {
     return '$time, only if habits are left';
+  }
+
+  @override
+  String copyHabitsBody(String from, String to) {
+    return 'This phone was last backed up to $from. If you continue, its habits are copied to the Google Drive of $to.';
+  }
+
+  @override
+  String deleteBackupBody(String email) {
+    return 'This deletes the backup in the Google Drive of $email, ends Habitree\'s access to that account and signs you out. Your other phones stop syncing. The tree on this phone stays.';
   }
 
   @override
