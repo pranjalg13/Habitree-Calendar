@@ -519,7 +519,11 @@ void main() {
     expect(app.ledger.points, 120);
     expect(cloud.writes, 0);
     await tapOn(t, find.text('Choose what to keep'));
-    await tapOn(t, find.widgetWithText(TextButton, 'Combine both'));
+    await tapOn(
+      t,
+      find.widgetWithText(TextButton, 'Combine both'),
+      until: () => app.cloudConflict == null && cloud.writes > 0,
+    );
     expect(app.ledger.points, 130);
     expect(app.cloudConflict, isNull);
     expect(decodeSnapshot(cloud.files.single).habits.length, 7);
