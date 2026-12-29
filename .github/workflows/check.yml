@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, build-app]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,8 +41,10 @@ jobs:
           name: habitree-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
-  # Walks through the app on an Android emulator and keeps pictures of each step.
+  # Walks through the app on an Android emulator and keeps pictures of each step. Runs only
+  # when someone starts this workflow by hand.
   device:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

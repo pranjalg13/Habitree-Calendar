@@ -72,7 +72,7 @@ flutter test --tags golden --update-goldens
 
 Screenshots were made on Linux and can differ by a few pixels elsewhere.
 
-`tool/device_check.py` walks through the real app on an emulator: first start, a tick that survives the app being killed, booked reminders, a delivered notification and the widget. The workflow in `.github/workflows/check.yml` runs it on every push and keeps the pictures.
+`tool/device_check.py` walks through the real app on an emulator: first start, a tick that survives the app being killed, booked reminders, a delivered notification and the widget. The workflow in `.github/workflows/check.yml` runs it only when started by hand, under Actions, and keeps the pictures.
 
 ## Known limitations
 
