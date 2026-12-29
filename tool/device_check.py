@@ -110,17 +110,22 @@ picture("3-today")
 
 
 def app_audio():
-    """The players that Android says this app has running."""
+    """The app's tracks that Android's mixer is playing. The list in "dumpsys audio" is no
+    use here, because it misses players that are started by setting their speed."""
     pid = shell(f"pidof {APP}").strip()
-    players = [x.strip() for x in shell("dumpsys audio").splitlines() if "u/pid:" in x]
-    return [x for x in players if pid and re.search(rf"u/pid:\d+/{pid}\b", x) and "state:started" in x]
+    tracks = shell("dumpsys media.audio_flinger").splitlines()
+    return [x.strip() for x in tracks if pid and re.search(rf"\byes\s+{pid}\b", x)]
 
 
 begun = time.time()
 while not app_audio() and time.time() - begun < 20:
     time.sleep(1)
 print(f"     birds after {time.time() - begun:.0f} s", app_audio()[:1])
-check("birds play on Today", bool(app_audio()), shell("logcat -d -s flutter:* MediaPlayer:* | tail -20") if not app_audio() else "")
+check(
+    "birds play on Today",
+    bool(app_audio()),
+    "" if app_audio() else shell("dumpsys media.audio_flinger | grep -iE 'active|tracks|yes' | head -60"),
+)
 first = adb("exec-out", "screencap", binary=True)
 time.sleep(1)
 check("the scene moves", first != adb("exec-out", "screencap", binary=True))
@@ -134,7 +139,8 @@ def pixel(x, y):
 
 
 bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pixel(20, height - 90)]
-check("the app fills the space behind Android's bars", bars[0] == bars[1] and bars[2] == bars[3], bars)
+# The sky at the top. Lower down a cloud may be drifting by.
+check("the app fills the space behind Android's bars", bars[0] == "d9eae4" and bars[2] == bars[3], bars)
 shell("input keyevent HOME")
 time.sleep(3)
 check("the birds stop when the app is left", not app_audio(), app_audio()[:1])

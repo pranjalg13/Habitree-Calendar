@@ -177,8 +177,11 @@ class _Players implements SoundOutput {
     ),
   );
 
+  /// Without a position updater, which would ask Android for the position on every frame.
+  static AudioPlayer _newPlayer() => AudioPlayer()..positionUpdater = null;
+
   Future<AudioPlayer> _player(String name) => _players.putIfAbsent(name, () async {
-    final player = AudioPlayer();
+    final player = _newPlayer();
     try {
       await player.setAudioContext(_context);
       await player.setPlayerMode(PlayerMode.lowLatency);
@@ -204,7 +207,7 @@ class _Players implements SoundOutput {
 
   @override
   Future<void> loop(String name) async {
-    final player = _loop ??= AudioPlayer();
+    final player = _loop ??= _newPlayer();
     await player.setAudioContext(_context);
     await player.setReleaseMode(ReleaseMode.loop);
     await player.setVolume(0);
