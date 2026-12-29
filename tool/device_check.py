@@ -98,6 +98,13 @@ tap("^Allow *$")  # The button, not the question above it.
 tap("Keep it on this phone")
 check("Today opens", wait("0 of 1 habits") is not None)
 if failures:
+    # Whatever tells a broken app from a broken emulator.
+    print(shell("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"), shell(f"pidof {APP}"))
+    print(shell("dumpsys activity processes | grep -iE 'notResponding|crashing' | head"))
+    print(shell("logcat -d -b crash | tail -40"))
+    print(shell(f"logcat -d --pid=$(pidof {APP}) | tail -80"))
+    print(shell("logcat -d -s ActivityManager:W ActivityTaskManager:I | tail -30"))
+    print(shell("cat /proc/loadavg /proc/meminfo | head -4"))
     sys.exit("The rest needs a finished first start.")
 picture("3-today")
 
