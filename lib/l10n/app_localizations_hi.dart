@@ -450,6 +450,27 @@ class L10nHi extends L10n {
   String get namesOnWidgetOn => 'चालू है, इसलिए विजेट से भी आदत पूरी कर सकते हैं';
 
   @override
+  String get treePage => 'पेड़ वाला पेज';
+
+  @override
+  String get movingScene => 'चलता-फिरता दृश्य';
+
+  @override
+  String get movingSceneBody => 'पेड़ झूमता है, साथ में पक्षी, या गहरी थीम में जुगनू';
+
+  @override
+  String get sounds => 'आवाज़ें';
+
+  @override
+  String get soundsBody => 'आदत पर निशान लगाने या पेड़ छूने पर। साइलेंट पर कभी नहीं।';
+
+  @override
+  String get birdsong => 'पक्षियों की चहचहाहट';
+
+  @override
+  String get birdsongBody => 'पीछे धीमे-धीमे, या गहरी थीम में झींगुर';
+
+  @override
   String get yourTreeAndData => 'आपका पेड़ और डेटा';
 
   @override

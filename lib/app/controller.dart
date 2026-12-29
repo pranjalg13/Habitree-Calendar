@@ -197,7 +197,17 @@ class AppController extends ChangeNotifier {
     await _putSettings(_settings.copyWith(lastOpened: today.number));
   }
 
+  bool _leafFell = false;
+
+  /// True once after a greeting that told of a fallen leaf, so Today can show it fall.
+  bool takeFallenLeaf() {
+    final fell = _leafFell;
+    _leafFell = false;
+    return fell;
+  }
+
   void dismissWelcome() {
+    _leafFell = (_welcome?.leavesFallen ?? 0) > 0;
     _welcome = null;
     notifyListeners();
   }

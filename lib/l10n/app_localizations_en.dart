@@ -452,6 +452,27 @@ class L10nEn extends L10n {
   String get namesOnWidgetOn => 'On, so you can tick habits from the widget';
 
   @override
+  String get treePage => 'Tree page';
+
+  @override
+  String get movingScene => 'Moving scene';
+
+  @override
+  String get movingSceneBody => 'The tree sways, with birds, or fireflies in the dark theme';
+
+  @override
+  String get sounds => 'Sounds';
+
+  @override
+  String get soundsBody => 'When you tick a habit or tap the tree. Never on silent.';
+
+  @override
+  String get birdsong => 'Birdsong';
+
+  @override
+  String get birdsongBody => 'In the background, or crickets in the dark theme';
+
+  @override
   String get yourTreeAndData => 'Your tree and data';
 
   @override

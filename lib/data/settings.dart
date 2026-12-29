@@ -14,6 +14,9 @@ class Settings {
     this.morningAfter = true,
     this.namesInNotifications = false,
     this.namesOnWidget = false,
+    this.movement = true,
+    this.sounds = true,
+    this.birdsong = true,
     this.onboarded = false,
     this.lastOpened,
     this.account,
@@ -27,6 +30,11 @@ class Settings {
   final bool morningAfter;
   final bool namesInNotifications;
   final bool namesOnWidget;
+
+  /// Whether the tree page moves, answers with sounds, and has birds in the background.
+  final bool movement;
+  final bool sounds;
+  final bool birdsong;
   final bool onboarded;
 
   /// Day number of the last visit, used to greet someone after a missed day.
@@ -52,6 +60,9 @@ class Settings {
     bool? morningAfter,
     bool? namesInNotifications,
     bool? namesOnWidget,
+    bool? movement,
+    bool? sounds,
+    bool? birdsong,
     bool? onboarded,
     int? lastOpened,
     String? Function()? account,
@@ -64,6 +75,9 @@ class Settings {
     morningAfter: morningAfter ?? this.morningAfter,
     namesInNotifications: namesInNotifications ?? this.namesInNotifications,
     namesOnWidget: namesOnWidget ?? this.namesOnWidget,
+    movement: movement ?? this.movement,
+    sounds: sounds ?? this.sounds,
+    birdsong: birdsong ?? this.birdsong,
     onboarded: onboarded ?? this.onboarded,
     lastOpened: lastOpened ?? this.lastOpened,
     account: account == null ? this.account : account(),
@@ -78,6 +92,9 @@ class Settings {
     'morningAfter': '$morningAfter',
     'namesInNotifications': '$namesInNotifications',
     'namesOnWidget': '$namesOnWidget',
+    'movement': '$movement',
+    'sounds': '$sounds',
+    'birdsong': '$birdsong',
     'onboarded': '$onboarded',
     'lastOpened': lastOpened?.toString(),
     'account': account,
@@ -96,6 +113,9 @@ class Settings {
       morningAfter: flag('morningAfter', base.morningAfter),
       namesInNotifications: flag('namesInNotifications', base.namesInNotifications),
       namesOnWidget: flag('namesOnWidget', base.namesOnWidget),
+      movement: flag('movement', base.movement),
+      sounds: flag('sounds', base.sounds),
+      birdsong: flag('birdsong', base.birdsong),
       onboarded: flag('onboarded', base.onboarded),
       lastOpened: int.tryParse(m['lastOpened'] ?? ''),
       account: m['account'],

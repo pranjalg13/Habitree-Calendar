@@ -8,6 +8,7 @@ import '../data/settings.dart';
 import '../l10n/app_localizations.dart';
 import '../services/files.dart';
 import '../services/notifications.dart';
+import '../services/sounds.dart';
 import 'format.dart';
 import 'scope.dart';
 import 'screens/calendar.dart';
@@ -27,6 +28,7 @@ class HabitreeApp extends StatefulWidget {
     required this.app,
     required this.reminders,
     required this.files,
+    required this.sounds,
     required this.addWidget,
     this.home,
     this.widgetTaps,
@@ -34,6 +36,7 @@ class HabitreeApp extends StatefulWidget {
   final AppController app;
   final Reminders reminders;
   final Files files;
+  final Sounds sounds;
   final Future<bool> Function() addWidget;
 
   /// Replaces the usual first screen, for tests.
@@ -84,6 +87,7 @@ class _HabitreeAppState extends State<HabitreeApp> with WidgetsBindingObserver {
     app: widget.app,
     reminders: widget.reminders,
     files: widget.files,
+    sounds: widget.sounds,
     addWidget: widget.addWidget,
     child: Builder(
       builder: (context) {

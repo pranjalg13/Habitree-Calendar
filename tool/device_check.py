@@ -100,6 +100,17 @@ check("Today opens", wait("0 of 1 habits") is not None)
 if failures:
     sys.exit("The rest needs a finished first start.")
 picture("3-today")
+
+
+def app_audio():
+    uid = re.search(r"userId=(\d+)", shell(f"dumpsys package {APP}"))[1]
+    return [x for x in shell("dumpsys audio").splitlines() if f"u/pid:{uid}/" in x and "state:started" in x]
+
+
+check("birds play on Today", bool(app_audio()), app_audio()[:1])
+first = adb("exec-out", "screencap", binary=True)
+time.sleep(1)
+check("the scene moves", first != adb("exec-out", "screencap", binary=True))
 raw = adb("exec-out", "screencap", binary=True)
 width, height = (int.from_bytes(raw[i : i + 4], "little") for i in (0, 4))
 start = len(raw) - width * height * 4  # The size of the header differs between versions.
@@ -111,6 +122,11 @@ def pixel(x, y):
 
 bars = [pixel(width // 2, 4), pixel(width // 2, 160), pixel(20, height - 4), pixel(20, height - 90)]
 check("the app fills the space behind Android's bars", bars[0] == bars[1] and bars[2] == bars[3], bars)
+shell("input keyevent HOME")
+time.sleep(3)
+check("the birds stop when the app is left", not app_audio(), app_audio()[:1])
+launch()
+check("and the app comes back", wait("0 of 1 habits") is not None)
 time.sleep(4)
 alarms = shell("dumpsys alarm").count(f"{APP}/com.dexterous")
 check("reminders are booked with Android", alarms > 0, f"{alarms} mentions")

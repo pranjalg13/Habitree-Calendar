@@ -19,6 +19,7 @@ import 'services/files.dart';
 import 'services/home_widget.dart';
 import 'services/notifications.dart';
 import 'services/safety_copies.dart';
+import 'services/sounds.dart';
 import 'ui/app.dart';
 import 'ui/theme.dart';
 import 'ui/widgets/common.dart';
@@ -81,6 +82,7 @@ class _Start extends StatefulWidget {
 class _StartState extends State<_Start> {
   final _reminders = LocalReminders();
   final _files = PhoneFiles();
+  final _sounds = PhoneSounds();
   AppController? _app;
   bool _failed = false;
 
@@ -119,6 +121,7 @@ class _StartState extends State<_Start> {
         app: app,
         reminders: _reminders,
         files: _files,
+        sounds: _sounds,
         addWidget: AndroidHomeWidget.add,
         widgetTaps: HomeWidget.widgetClicked,
       );

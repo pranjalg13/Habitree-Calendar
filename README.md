@@ -65,7 +65,7 @@ flutter test --tags golden --update-goldens
 | --- | --- |
 | `test/domain` | Dates, schedules, growth, streaks, shields, merging, reminder planning, tree shape |
 | `test/data` | Saving, restarts, midnight, sync between two devices, conflicts, failures |
-| `test/services` | Google Drive requests, widget contents, ticks from the widget |
+| `test/services` | Google Drive requests, widget contents, ticks from the widget, when sounds may play |
 | `test/ui` | Every flow, both languages, large text, small and wide screens, tap sizes, contrast, screenshots |
 
 Screenshots were made on Linux and can differ by a few pixels elsewhere.
