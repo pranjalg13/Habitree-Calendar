@@ -467,6 +467,12 @@ class L10nEn extends L10n {
   String get soundsBody => 'When you tick a habit or tap the tree. Never on silent.';
 
   @override
+  String get quietSilent => 'Your phone is on silent or vibrate, so the tree is quiet too.';
+
+  @override
+  String get quietVolume => 'Your phone\'s media volume is all the way down.';
+
+  @override
   String get birdsong => 'Birdsong';
 
   @override

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controller.dart';
 import '../../data/settings.dart';
 import '../../domain/day.dart';
+import '../../services/sounds.dart';
 import '../account.dart';
 import '../format.dart';
 import '../scope.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool? _allowed;
   bool? _onTime;
+  Quiet? _quiet;
   bool _signingIn = false;
 
   @override
@@ -50,13 +52,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 
   Future<void> _checkAllowed() async {
-    final reminders = HabitreeScope.of(context).reminders;
+    final scope = HabitreeScope.of(context);
+    final reminders = scope.reminders;
     final allowed = await reminders.allowed();
     final onTime = await reminders.onTime();
+    final quiet = await scope.sounds.quiet();
     if (!mounted) return;
     setState(() {
       _allowed = allowed;
       _onTime = onTime;
+      _quiet = quiet;
     });
   }
 
@@ -202,7 +207,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
           _SwitchRow(
             l.sounds,
-            l.soundsBody,
+            _quiet == null ? l.soundsBody : context.quietWords(_quiet!),
             value: s.sounds,
             onChanged: (v) => _set((s) => s.copyWith(sounds: v)),
           ),

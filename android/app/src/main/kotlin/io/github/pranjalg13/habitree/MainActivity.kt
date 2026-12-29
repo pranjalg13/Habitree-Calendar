@@ -30,6 +30,7 @@ class MainActivity : FlutterActivity() {
                         mapOf(
                             "silent" to (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL),
                             "music" to audio.isMusicActive,
+                            "volumeOff" to (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0),
                         ),
                     )
                 } else {

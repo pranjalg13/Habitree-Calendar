@@ -465,6 +465,12 @@ class L10nHi extends L10n {
   String get soundsBody => 'आदत पर निशान लगाने या पेड़ छूने पर। साइलेंट पर कभी नहीं।';
 
   @override
+  String get quietSilent => 'आपका फ़ोन साइलेंट या वाइब्रेट पर है, इसलिए पेड़ भी चुप है।';
+
+  @override
+  String get quietVolume => 'आपके फ़ोन का मीडिया वॉल्यूम पूरी तरह बंद है।';
+
+  @override
   String get birdsong => 'पक्षियों की चहचहाहट';
 
   @override

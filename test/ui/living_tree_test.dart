@@ -57,6 +57,26 @@ void main() {
     expect(phone.sounds.heard, ['rustle']);
   });
 
+  testWidgets('a quiet phone is explained when the tree is tapped', (t) async {
+    final phone = await launch(t, data: sampleData(), moving: true);
+    await t.tapAt(middleOfCrown(t));
+    await run(t);
+    expect(find.byType(SnackBar), findsNothing);
+    phone.sounds.isQuiet = Quiet.silent;
+    await press(t, 'Gym');
+    expect(find.byType(SnackBar), findsNothing);
+    await t.tapAt(middleOfCrown(t));
+    await run(t);
+    expect(find.textContaining('on silent or vibrate'), findsOneWidget);
+    await press(t, 'Settings');
+    await t.dragUntilVisible(
+      find.text('Sounds'),
+      find.byType(Scrollable).first,
+      const Offset(0, -200),
+    );
+    expect(find.textContaining('on silent or vibrate'), findsWidgets);
+  });
+
   testWidgets('sounds off means no sounds, and the scene still moves', (t) async {
     final phone = await launch(
       t,

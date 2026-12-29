@@ -38,10 +38,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeOutput out;
   late PhoneSounds sounds;
-  var phone = (silent: false, music: false);
+  var phone = (silent: false, music: false, volumeOff: false);
 
   setUp(() {
-    phone = (silent: false, music: false);
+    phone = (silent: false, music: false, volumeOff: false);
     out = FakeOutput();
     sounds = PhoneSounds(output: out, phone: () async => phone);
   });
@@ -83,13 +83,21 @@ void main() {
   });
 
   testWidgets('a phone on silent hears nothing', (t) async {
-    phone = (silent: true, music: false);
+    phone = (silent: true, music: false, volumeOff: false);
     sounds
       ..tick(1)
       ..grow();
     await sounds.background(Background.birds);
     expect(out.played, isEmpty);
     expect(out.looping, isNull);
+  });
+
+  test('it can say why nothing is heard', () async {
+    expect(await sounds.quiet(), isNull);
+    phone = (silent: false, music: false, volumeOff: true);
+    expect(await sounds.quiet(), Quiet.volume);
+    phone = (silent: true, music: false, volumeOff: true);
+    expect(await sounds.quiet(), Quiet.silent);
   });
 
   testWidgets('birds fade in, and follow the ringer', (t) async {
@@ -99,16 +107,16 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     expect(out.looping, 'birds');
     expect(out.volume, closeTo(1, .01));
-    phone = (silent: true, music: false);
+    phone = (silent: true, music: false, volumeOff: false);
     await ringerChanged(t);
     expect(out.looping, isNull);
-    phone = (silent: false, music: false);
+    phone = (silent: false, music: false, volumeOff: false);
     await ringerChanged(t);
     expect(out.looping, 'birds');
   });
 
   testWidgets('no birds over music, but ticks still sound', (t) async {
-    phone = (silent: false, music: true);
+    phone = (silent: false, music: true, volumeOff: false);
     await sounds.background(Background.birds);
     expect(out.looping, isNull);
     sounds.tick(1);
@@ -119,7 +127,7 @@ void main() {
   testWidgets('its own ringing note is not mistaken for music', (t) async {
     sounds.tick(1);
     await t.pump();
-    phone = (silent: false, music: true);
+    phone = (silent: false, music: true, volumeOff: false);
     unawaited(sounds.background(Background.birds));
     await t.pump(const Duration(seconds: 3));
     expect(out.looping, 'birds');

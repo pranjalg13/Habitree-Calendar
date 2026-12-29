@@ -151,6 +151,8 @@
   "movingSceneBody": "The tree sways, with birds, or fireflies in the dark theme",
   "sounds": "Sounds",
   "soundsBody": "When you tick a habit or tap the tree. Never on silent.",
+  "quietSilent": "Your phone is on silent or vibrate, so the tree is quiet too.",
+  "quietVolume": "Your phone's media volume is all the way down.",
   "birdsong": "Birdsong",
   "birdsongBody": "In the background, or crickets in the dark theme",
   "yourTreeAndData": "Your tree and data",

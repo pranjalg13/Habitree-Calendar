@@ -76,6 +76,10 @@ class FakeFiles implements Files {
 class FakeSounds implements Sounds {
   final heard = <String>[];
   Background? playing;
+  Quiet? isQuiet;
+
+  @override
+  Future<Quiet?> quiet() async => isQuiet;
 
   @override
   void prepare(int habits) {}

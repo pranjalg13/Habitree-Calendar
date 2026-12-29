@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 /// What plays on and on while the tree is on screen.
 enum Background { birds, crickets }
 
+/// Why the phone lets nothing be heard.
+enum Quiet { silent, volume }
+
 /// The sounds of the tree page. None of them may ever get in the way of the app, so
 /// nothing here throws.
 abstract interface class Sounds {
@@ -26,10 +29,13 @@ abstract interface class Sounds {
 
   /// Changes what plays in the background, or stops it with null.
   Future<void> background(Background? sound);
+
+  /// Why nothing can be heard at the moment, or null if the phone is set for it.
+  Future<Quiet?> quiet();
 }
 
 /// How the phone is set at this moment.
-typedef PhoneState = ({bool silent, bool music});
+typedef PhoneState = ({bool silent, bool music, bool volumeOff});
 
 /// The part that makes noise, apart from the rules about when to.
 abstract interface class SoundOutput {
@@ -66,7 +72,11 @@ class PhoneSounds implements Sounds {
 
   static Future<PhoneState> _askPhone() async {
     final m = await _channel.invokeMapMethod<String, bool>('state');
-    return (silent: m?['silent'] ?? false, music: m?['music'] ?? false);
+    return (
+      silent: m?['silent'] ?? false,
+      music: m?['music'] ?? false,
+      volumeOff: m?['volumeOff'] ?? false,
+    );
   }
 
   static String _note(String kind, int i) => '${kind}_${i.clamp(0, _notes - 1)}';
@@ -102,6 +112,21 @@ class PhoneSounds implements Sounds {
       await _out.once(name);
     }),
   );
+
+  @override
+  Future<Quiet?> quiet() async {
+    try {
+      final phone = await _phone();
+      return phone.silent
+          ? Quiet.silent
+          : phone.volumeOff
+          ? Quiet.volume
+          : null;
+    } catch (e) {
+      debugPrint('Sound failed: $e');
+      return null;
+    }
+  }
 
   @override
   Future<void> background(Background? sound) {

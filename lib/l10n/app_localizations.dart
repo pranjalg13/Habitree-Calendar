@@ -993,6 +993,18 @@ abstract class L10n {
   /// **'When you tick a habit or tap the tree. Never on silent.'**
   String get soundsBody;
 
+  /// No description provided for @quietSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is on silent or vibrate, so the tree is quiet too.'**
+  String get quietSilent;
+
+  /// No description provided for @quietVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s media volume is all the way down.'**
+  String get quietVolume;
+
   /// No description provided for @birdsong.
   ///
   /// In en, this message translates to:
