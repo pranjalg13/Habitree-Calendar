@@ -741,6 +741,36 @@ abstract class L10n {
   /// **'Not now'**
   String get notNow;
 
+  /// No description provided for @onTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Should reminders come right at {time}?'**
+  String onTimeTitle(String time);
+
+  /// No description provided for @onTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To save battery, Android may hold them back for up to an hour unless you allow exact times.'**
+  String get onTimeBody;
+
+  /// No description provided for @onTimeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Android opens a page with one switch. Turn it on, then come back here.'**
+  String get onTimeHow;
+
+  /// No description provided for @onTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact times'**
+  String get onTimeAllow;
+
+  /// No description provided for @onTimeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may come up to an hour late. You can change this in Settings.'**
+  String get onTimeLater;
+
   /// No description provided for @accountTitle.
   ///
   /// In en, this message translates to:
@@ -837,6 +867,72 @@ abstract class L10n {
   /// **'Signed out. Your tree is still on this phone.'**
   String get signedOut;
 
+  /// No description provided for @backupStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup has stopped'**
+  String get backupStopped;
+
+  /// No description provided for @accessEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in no longer works. Your progress is safe on this phone.'**
+  String get accessEnded;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get signInAgain;
+
+  /// No description provided for @deleteBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account and backup'**
+  String get deleteBackup;
+
+  /// No description provided for @deleteBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account and backup?'**
+  String get deleteBackupTitle;
+
+  /// No description provided for @deleteBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and backup deleted. Your tree is still on this phone.'**
+  String get deleteBackupDone;
+
+  /// No description provided for @deleteBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting did not finish. Your backup may still be online, and you are still signed in.'**
+  String get deleteBackupFailed;
+
+  /// No description provided for @userLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One step is left'**
+  String get userLeftTitle;
+
+  /// No description provided for @userLeftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.'**
+  String get userLeftBody;
+
+  /// No description provided for @copyHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy your habits to this account?'**
+  String get copyHabitsTitle;
+
+  /// No description provided for @copyHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy habits'**
+  String get copyHabits;
+
   /// No description provided for @signInFailed.
   ///
   /// In en, this message translates to:
@@ -927,6 +1023,18 @@ abstract class L10n {
   /// **'Privacy'**
   String get privacy;
 
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @pageNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser could open the page. The address is {address}.'**
+  String pageNotOpened(String address);
+
   /// No description provided for @namesInNotifications.
   ///
   /// In en, this message translates to:
@@ -993,17 +1101,29 @@ abstract class L10n {
   /// **'When you tick a habit or tap the tree. Never on silent.'**
   String get soundsBody;
 
-  /// No description provided for @birdsong.
+  /// No description provided for @quietSilent.
   ///
   /// In en, this message translates to:
-  /// **'Birdsong'**
-  String get birdsong;
+  /// **'Your phone is on silent or vibrate, so the tree is quiet too.'**
+  String get quietSilent;
 
-  /// No description provided for @birdsongBody.
+  /// No description provided for @quietDoNotDisturb.
   ///
   /// In en, this message translates to:
-  /// **'In the background, or crickets in the dark theme'**
-  String get birdsongBody;
+  /// **'Do Not Disturb is blocking all media on your phone, so the tree is quiet too.'**
+  String get quietDoNotDisturb;
+
+  /// No description provided for @quietVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s media volume is all the way down.'**
+  String get quietVolume;
+
+  /// No description provided for @soundVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound volume'**
+  String get soundVolume;
 
   /// No description provided for @yourTreeAndData.
   ///
@@ -1046,6 +1166,24 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Export my data'**
   String get exportData;
+
+  /// No description provided for @exportToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to this phone'**
+  String get exportToPhone;
+
+  /// No description provided for @exportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another app'**
+  String get exportShare;
+
+  /// No description provided for @exported.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. You can bring it back with \"Import from a file\".'**
+  String get exported;
 
   /// No description provided for @importData.
   ///
@@ -1098,7 +1236,7 @@ abstract class L10n {
   /// No description provided for @mergeBodyCloud.
   ///
   /// In en, this message translates to:
-  /// **'Your Google backup already has a tree in it. Nothing changes until you choose.'**
+  /// **'Your backup already has a tree in it. Nothing changes until you choose.'**
   String get mergeBodyCloud;
 
   /// No description provided for @mergeBodyFile.
@@ -1497,6 +1635,18 @@ abstract class L10n {
   /// **'{time}, only if habits are left'**
   String eveningReminderBody(String time);
 
+  /// No description provided for @copyHabitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was last backed up to {from}. If you continue, its habits are copied to the backup of {to}.'**
+  String copyHabitsBody(String from, String to);
+
+  /// No description provided for @deleteBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the backup and the Habitree account of {email}. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.'**
+  String deleteBackupBody(String email);
+
   /// No description provided for @lastSynced.
   ///
   /// In en, this message translates to:
@@ -1692,7 +1842,7 @@ abstract class L10n {
   /// No description provided for @mergeWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Your phone and your Google backup have different trees.'**
+  /// **'Your phone and your backup have different trees.'**
   String get mergeWaiting;
 }
 

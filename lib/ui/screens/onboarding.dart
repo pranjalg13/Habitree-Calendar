@@ -19,8 +19,11 @@ import 'import.dart';
 /// Five short steps. Nothing is saved until the last one, so leaving early and coming
 /// back starts again without a half-made habit.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.initialStep = 1});
+  const OnboardingScreen({super.key, this.initialStep = 1, this.initialOnTime = false});
   final int initialStep;
+
+  /// Starts on the question about exact times, which is part of step 4.
+  final bool initialOnTime;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -35,7 +38,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   var _days = ScheduleVersion.everyDay;
   var _minutes = 7 * 60;
   var _remind = true;
+  late var _onTimeQuestion = widget.initialOnTime;
   var _tried = false;
+  var _asking = false;
   var _busy = false;
 
   @override
@@ -44,7 +49,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _go(int step) => setState(() => _step = step);
+  void _go(int step) => setState(() {
+    _step = step;
+    _onTimeQuestion = false;
+  });
+
+  void _back() => _go(_onTimeQuestion ? 4 : _step - 1);
 
   Future<void> _finish({bool google = false}) async {
     if (_busy) return;
@@ -71,29 +81,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _askReminders() async {
-    final allowed = await HabitreeScope.of(context).reminders.askPermission();
+    if (_asking) return;
+    _asking = true;
+    final reminders = HabitreeScope.of(context).reminders;
+    final allowed = await reminders.askPermission();
+    // Older Android versions allow exact times without asking.
+    final late = allowed && !await reminders.onTime();
+    _asking = false;
     if (!mounted) return;
-    setState(() {
-      _remind = true;
-      _step = 5;
-    });
-    if (!allowed) showNote(context, context.l.remindersBlocked);
+    _remind = true;
+    if (late) {
+      setState(() => _onTimeQuestion = true);
+    } else {
+      _go(5);
+      if (!allowed) showNote(context, context.l.remindersBlocked);
+    }
+  }
+
+  /// Goes on whatever the answer is. Settings offers it again if it was no.
+  Future<void> _askOnTime() async {
+    if (_asking) return;
+    _asking = true;
+    final reminders = HabitreeScope.of(context).reminders;
+    await reminders.askOnTime();
+    final onTime = await reminders.onTime();
+    _asking = false;
+    if (!mounted) return;
+    _go(5);
+    if (!onTime) showNote(context, context.l.onTimeLater);
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: _step == 1,
     onPopInvokedWithResult: (popped, _) {
-      if (!popped) _go(_step - 1);
+      if (!popped) _back();
     },
     child: Scaffold(
       body: KeyedSubtree(
-        key: ValueKey(_step),
+        key: ValueKey((_step, _onTimeQuestion)),
         child: switch (_step) {
           1 => _Welcome(onNext: () => _go(2)),
           2 => _rules(context),
           3 => _firstHabit(context),
-          4 => _reminders(context),
+          4 => _onTimeQuestion ? _onTime(context) : _reminders(context),
           _ => _keepSafe(context),
         },
       ),
@@ -222,32 +253,58 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ],
       children: [
         const SizedBox(height: 20),
-        _Wide(
-          child: Scene(
-            height: 330,
-            hill: 110,
-            sun: const Offset(330, 150),
-            sunRadius: 24,
-            child: Stack(
-              children: [
-                const Positioned(left: 70, top: 62, child: StillTree(leaves: 0, size: 250)),
-                Positioned(
-                  left: 20,
-                  right: 20,
-                  top: 22,
-                  child: _NoticePreview(
-                    title: l.noticeHabitTitle,
-                    body: l.noticeHabitBody,
-                    time: context.clock(_minutes),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _noticeScene(context),
         const SizedBox(height: 18),
         Text(l.remindersPrivacy, style: text(16, height: 1.42)),
       ],
+    );
+  }
+
+  Widget _onTime(BuildContext context) {
+    final l = context.l;
+    return _StepPage(
+      step: 4,
+      onBack: _back,
+      title: l.onTimeTitle(context.clock(_minutes)),
+      body: l.onTimeBody,
+      bottom: [
+        HbButton(l.onTimeAllow, onPressed: _askOnTime),
+        const SizedBox(height: 2),
+        HbButton(l.notNow, kind: ButtonKind.quiet, onPressed: () => _go(5)),
+      ],
+      children: [
+        const SizedBox(height: 20),
+        _noticeScene(context),
+        const SizedBox(height: 18),
+        Text(l.onTimeHow, style: text(16, height: 1.42)),
+      ],
+    );
+  }
+
+  Widget _noticeScene(BuildContext context) {
+    final l = context.l;
+    return _Wide(
+      child: Scene(
+        height: 330,
+        hill: 110,
+        sun: const Offset(330, 150),
+        sunRadius: 24,
+        child: Stack(
+          children: [
+            const Positioned(left: 70, top: 62, child: StillTree(leaves: 0, size: 250)),
+            Positioned(
+              left: 20,
+              right: 20,
+              top: 22,
+              child: _NoticePreview(
+                title: l.noticeHabitTitle,
+                body: l.noticeHabitBody,
+                time: context.clock(_minutes),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

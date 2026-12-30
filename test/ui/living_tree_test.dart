@@ -57,18 +57,37 @@ void main() {
     expect(phone.sounds.heard, ['rustle']);
   });
 
+  testWidgets('a quiet phone is explained when the tree is tapped', (t) async {
+    final phone = await launch(t, data: sampleData(), moving: true);
+    await t.tapAt(middleOfCrown(t));
+    await run(t);
+    expect(find.byType(SnackBar), findsNothing);
+    phone.sounds.isQuiet = Quiet.silent;
+    await press(t, 'Gym');
+    expect(find.byType(SnackBar), findsNothing);
+    await t.tapAt(middleOfCrown(t));
+    await run(t);
+    expect(find.textContaining('on silent or vibrate'), findsOneWidget);
+    await press(t, 'Settings');
+    await t.dragUntilVisible(
+      find.text('Sounds'),
+      find.byType(Scrollable).first,
+      const Offset(0, -200),
+    );
+    expect(find.textContaining('on silent or vibrate'), findsWidgets);
+  });
+
   testWidgets('sounds off means no sounds, and the scene still moves', (t) async {
     final phone = await launch(
       t,
       data: sampleData(),
-      settings: on.copyWith(sounds: false, birdsong: false),
+      settings: on.copyWith(sounds: false),
       moving: true,
     );
     await press(t, 'Gym');
     await t.tapAt(middleOfCrown(t));
     await run(t);
     expect(phone.sounds.heard, isEmpty);
-    expect(phone.sounds.playing, isNull);
     expect(t.binding.hasScheduledFrame, isTrue);
   });
 
@@ -85,40 +104,40 @@ void main() {
     expect(t.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('birds sing only while the tree is on screen', (t) async {
-    final phone = await launch(t, data: sampleData(), moving: true);
-    expect(phone.sounds.playing, Background.birds);
+  testWidgets('the scene rests while it is out of sight', (t) async {
+    await launch(t, data: sampleData(), moving: true);
     await press(t, 'Calendar');
     await run(t);
-    expect(phone.sounds.playing, isNull);
     expect(t.binding.hasScheduledFrame, isFalse, reason: 'nothing may move out of sight');
     await press(t, 'Today');
-    expect(phone.sounds.playing, Background.birds);
+    expect(t.binding.hasScheduledFrame, isTrue);
     // A page on top of Today.
     await press(t, 'See all habits');
     await run(t);
-    expect(phone.sounds.playing, isNull);
     expect(t.binding.hasScheduledFrame, isFalse, reason: 'nothing may move under a page');
     await t.binding.handlePopRoute();
     await run(t);
-    expect(phone.sounds.playing, Background.birds);
-    for (final (state, playing) in [
-      (AppLifecycleState.inactive, Background.birds),
-      (AppLifecycleState.hidden, null),
-      (AppLifecycleState.paused, null),
-      (AppLifecycleState.hidden, null),
-      (AppLifecycleState.inactive, null),
-      (AppLifecycleState.resumed, Background.birds),
-    ]) {
-      t.binding.handleAppLifecycleStateChanged(state);
-      await settle(t, moving: true);
-      expect(phone.sounds.playing, playing, reason: '$state');
-    }
+    expect(t.binding.hasScheduledFrame, isTrue);
   });
 
-  testWidgets('crickets in the dark theme', (t) async {
-    final phone = await launch(t, data: sampleData(), brightness: Brightness.dark, moving: true);
-    expect(phone.sounds.playing, Background.crickets);
+  testWidgets('the volume is saved and heard when the slider is let go', (t) async {
+    final phone = await launch(t, data: sampleData(), moving: true);
+    await press(t, 'Settings');
+    await t.dragUntilVisible(
+      find.byType(Slider),
+      find.byType(Scrollable).first,
+      const Offset(0, -200),
+    );
+    await settle(t, moving: true);
+    double shown() => t.widget<Slider>(find.byType(Slider)).value;
+    expect(shown(), .5);
+    await t.tapAt(t.getBottomLeft(find.byType(Slider)) + const Offset(26, -20));
+    await settle(t, moving: true);
+    expect(shown(), .1);
+    expect(phone.device.app.settings.soundVolume, .1);
+    expect(phone.sounds.heard, ['tick 3']);
+    await press(t, 'Sounds');
+    expect(find.byType(Slider), findsNothing);
   });
 
   testWidgets('a leaf falls once after a missed day', (t) async {

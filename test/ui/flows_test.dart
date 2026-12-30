@@ -80,6 +80,66 @@ void main() {
       expect((habit.name, habit.reminderMinutes), ('Stretch', null));
     });
 
+    /// As on Android 14 and later, where exact times are off until allowed.
+    Future<Phone> toReminders(WidgetTester t) async {
+      final phone = await launch(t, settings: fresh);
+      phone.reminders.isOnTime = false;
+      await tapOn(t, find.text('Plant my seed'));
+      await tapOn(t, find.text('Next'));
+      await tapOn(t, find.text('Meditate'));
+      await tapOn(t, find.text('Next'));
+      return phone;
+    }
+
+    const onTimeQuestion = 'Should reminders come right at 07:00?';
+
+    testWidgets('asks for exact times once reminders are allowed', (t) async {
+      final phone = await toReminders(t);
+      await tapOn(t, find.text('Allow reminders'));
+      expect(find.text(onTimeQuestion), findsOneWidget);
+      await tapOn(t, find.text('Allow exact times'));
+      expect(phone.reminders.askedOnTime, 1);
+      expect(find.textContaining('up to an hour late'), findsNothing);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+    });
+
+    testWidgets('refusing exact times keeps the reminder, and Settings asks again', (t) async {
+      final phone = await toReminders(t);
+      phone.reminders.grantsOnTime = false;
+      await tapOn(t, find.text('Allow reminders'));
+      await tapOn(t, find.text('Allow exact times'));
+      expect(find.textContaining('You can change this in Settings'), findsOneWidget);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+      phone.reminders.grantsOnTime = true;
+      await tapOn(t, find.text('Settings'));
+      await tapOn(t, find.text('Fix'));
+      expect(phone.reminders.askedOnTime, 2);
+      expect(find.text('Fix'), findsNothing);
+    });
+
+    testWidgets('exact times can be skipped, and back returns to reminders', (t) async {
+      final phone = await toReminders(t);
+      await tapOn(t, find.text('Allow reminders'));
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(find.text('May we remind you at 07:00?'), findsOneWidget);
+      await tapOn(t, find.text('Allow reminders'));
+      await tapOn(t, find.text('Not now'));
+      expect(phone.reminders.askedOnTime, 0);
+      await tapOn(t, find.text('Keep it on this phone'));
+      expect(phone.device.app.activeHabits.single.reminderMinutes, 420);
+    });
+
+    testWidgets('does not ask for exact times when reminders are refused', (t) async {
+      final phone = await toReminders(t);
+      phone.reminders.grants = false;
+      await tapOn(t, find.text('Allow reminders'));
+      expect(find.text(onTimeQuestion), findsNothing);
+      expect(find.text('Keep it on this phone'), findsOneWidget);
+    });
+
     testWidgets('going back keeps what was typed and saves nothing', (t) async {
       final phone = await launch(t, settings: fresh);
       await tapOn(t, find.text('Plant my seed'));
@@ -122,7 +182,7 @@ void main() {
 
     testWidgets('a build without Google set up says so and still starts', (t) async {
       final phone = await launch(t, settings: fresh);
-      phone.device.account.available = false;
+      phone.device.account.isAvailable = false;
       await tapOn(t, find.text('Plant my seed'));
       await tapOn(t, find.text('Next'));
       await tapOn(t, find.text('Meditate'));
@@ -151,7 +211,7 @@ void main() {
     });
 
     testWidgets('restoring from Google brings the tree back', (t) async {
-      final cloud = FakeCloud()..files.add(encodeSnapshot(sampleData()));
+      final cloud = FakeCloud()..backup = encodeSnapshot(sampleData());
       await launch(t, settings: fresh, cloud: cloud);
       await tapOn(t, find.text('Restore a backup'));
       await tapOn(t, find.text('Continue with Google'));
@@ -439,9 +499,42 @@ void main() {
       expect(find.textContaining(byHand), findsOneWidget);
     });
 
+    testWidgets('the privacy policy opens in the browser', (t) async {
+      final phone = await launch(t, data: sampleData(), home: home);
+      await tapOn(t, find.text('Privacy policy'));
+      expect(phone.opened, ['https://habitree-519216.web.app/privacy.html']);
+      expect(find.byType(SnackBar), findsNothing);
+      phone.hasBrowser = false;
+      await tapOn(t, find.text('Privacy policy'));
+      expect(find.textContaining('habitree-519216.web.app/privacy.html'), findsOneWidget);
+    });
+
+    testWidgets('export saves to the phone, and says so only if it did', (t) async {
+      final phone = await launch(t, data: sampleData(), home: home);
+      phone.files.picksPlace = false;
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.byType(SnackBar), findsNothing);
+      phone.files.failSave = StateError('full');
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.textContaining('did not save'), findsOneWidget);
+      phone.files
+        ..failSave = null
+        ..picksPlace = true;
+      await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Save to this phone'));
+      expect(find.textContaining('Saved.'), findsOneWidget);
+      final MapEntry(key: name, value: text) = phone.files.kept.entries.single;
+      expect(name, 'habitree-2026-12-28.json');
+      expect(encodeSnapshot(decodeSnapshot(text)), text);
+      expect(phone.files.shared, isEmpty);
+    });
+
     testWidgets('export gives a file that reads back the same', (t) async {
       final phone = await launch(t, data: sampleData(), home: home);
       await tapOn(t, find.text('Export my data'));
+      await tapOn(t, find.text('Send to another app'));
       final MapEntry(key: name, value: text) = phone.files.shared.entries.single;
       expect(name, 'habitree-2026-12-28.json');
       expect(encodeSnapshot(decodeSnapshot(text)), text);
@@ -452,14 +545,14 @@ void main() {
       final phone = await launch(t, data: sampleData(), home: home, cloud: cloud);
       await tapOn(t, find.text('Continue with Google'));
       expect(find.text('Backed up with Google'), findsOneWidget);
-      expect(cloud.files.length, 1);
+      expect(cloud.backup, isNotNull);
       cloud.failRead = StateError('offline');
       await tapOn(t, find.text('Sync now'));
       expect(find.text('Could not sync. Your progress is safe on this phone.'), findsOneWidget);
       await tapOn(t, find.text('Sign out'));
       expect(find.text('Not backed up'), findsOneWidget);
       expect(phone.device.app.ledger.points, 120);
-      expect(cloud.files.length, 1);
+      expect(cloud.backup, isNotNull);
     });
   });
 
@@ -511,7 +604,7 @@ void main() {
   });
 
   testWidgets('two different trees wait for a choice, then sync', (t) async {
-    final cloud = FakeCloud()..files.add(encodeSnapshot(other()));
+    final cloud = FakeCloud()..backup = encodeSnapshot(other());
     final phone = await launch(t, data: sampleData(), cloud: cloud);
     await tapOn(t, find.text('Settings'));
     await tapOn(t, find.text('Continue with Google'));
@@ -526,7 +619,7 @@ void main() {
     );
     expect(app.ledger.points, 130);
     expect(app.cloudConflict, isNull);
-    expect(decodeSnapshot(cloud.files.single).habits.length, 7);
+    expect(decodeSnapshot(cloud.backup!).habits.length, 7);
     expect(find.text('Choose what to keep'), findsNothing);
   });
 

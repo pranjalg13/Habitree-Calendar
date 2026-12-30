@@ -183,6 +183,14 @@ void main() {
       home: OnboardingScreen(initialStep: step),
     );
   }
+  for (final (name, settings) in [('start_on_time', fresh), ('start_on_time_hindi', freshHindi)]) {
+    shot(
+      name,
+      data: nothing,
+      settings: settings,
+      home: const OnboardingScreen(initialStep: 4, initialOnTime: true),
+    );
+  }
   shot(
     'start_1_small_large',
     data: nothing,

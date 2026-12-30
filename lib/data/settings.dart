@@ -16,10 +16,11 @@ class Settings {
     this.namesOnWidget = false,
     this.movement = true,
     this.sounds = true,
-    this.birdsong = true,
+    this.soundVolume = .5,
     this.onboarded = false,
     this.lastOpened,
     this.account,
+    this.lastAccount,
     this.lastSynced,
   });
 
@@ -31,10 +32,12 @@ class Settings {
   final bool namesInNotifications;
   final bool namesOnWidget;
 
-  /// Whether the tree page moves, answers with sounds, and has birds in the background.
+  /// Whether the tree page moves, and answers with sounds.
   final bool movement;
   final bool sounds;
-  final bool birdsong;
+
+  /// From 0 to 1, on top of the phone's own media volume.
+  final double soundVolume;
   final bool onboarded;
 
   /// Day number of the last visit, used to greet someone after a missed day.
@@ -42,6 +45,10 @@ class Settings {
 
   /// Email of the signed-in Google account, or null.
   final String? account;
+
+  /// Email of the last account this phone synced with. Kept after signing out, so that
+  /// the habits do not move to someone else's account without a question.
+  final String? lastAccount;
 
   /// Milliseconds since the epoch.
   final int? lastSynced;
@@ -62,10 +69,11 @@ class Settings {
     bool? namesOnWidget,
     bool? movement,
     bool? sounds,
-    bool? birdsong,
+    double? soundVolume,
     bool? onboarded,
     int? lastOpened,
     String? Function()? account,
+    String? lastAccount,
     int? Function()? lastSynced,
   }) => Settings(
     language: language ?? this.language,
@@ -77,10 +85,11 @@ class Settings {
     namesOnWidget: namesOnWidget ?? this.namesOnWidget,
     movement: movement ?? this.movement,
     sounds: sounds ?? this.sounds,
-    birdsong: birdsong ?? this.birdsong,
+    soundVolume: soundVolume ?? this.soundVolume,
     onboarded: onboarded ?? this.onboarded,
     lastOpened: lastOpened ?? this.lastOpened,
     account: account == null ? this.account : account(),
+    lastAccount: lastAccount ?? this.lastAccount,
     lastSynced: lastSynced == null ? this.lastSynced : lastSynced(),
   );
 
@@ -94,10 +103,11 @@ class Settings {
     'namesOnWidget': '$namesOnWidget',
     'movement': '$movement',
     'sounds': '$sounds',
-    'birdsong': '$birdsong',
+    'soundVolume': '$soundVolume',
     'onboarded': '$onboarded',
     'lastOpened': lastOpened?.toString(),
     'account': account,
+    'lastAccount': lastAccount,
     'lastSynced': lastSynced?.toString(),
   };
 
@@ -115,10 +125,12 @@ class Settings {
       namesOnWidget: flag('namesOnWidget', base.namesOnWidget),
       movement: flag('movement', base.movement),
       sounds: flag('sounds', base.sounds),
-      birdsong: flag('birdsong', base.birdsong),
+      soundVolume: (double.tryParse(m['soundVolume'] ?? '') ?? base.soundVolume).clamp(0, 1),
       onboarded: flag('onboarded', base.onboarded),
       lastOpened: int.tryParse(m['lastOpened'] ?? ''),
       account: m['account'],
+      // Settings saved by older versions only have the account.
+      lastAccount: m['lastAccount'] ?? m['account'],
       lastSynced: int.tryParse(m['lastSynced'] ?? ''),
     );
   }

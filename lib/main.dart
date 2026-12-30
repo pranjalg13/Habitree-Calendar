@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app/controller.dart';
 import 'app/outside.dart';
@@ -82,7 +83,7 @@ class _Start extends StatefulWidget {
 class _StartState extends State<_Start> {
   final _reminders = LocalReminders();
   final _files = PhoneFiles();
-  final _sounds = PhoneSounds();
+  late final _sounds = PhoneSounds(volume: () => (_app?.settings ?? const Settings()).soundVolume);
   AppController? _app;
   bool _failed = false;
 
@@ -123,6 +124,7 @@ class _StartState extends State<_Start> {
         files: _files,
         sounds: _sounds,
         addWidget: AndroidHomeWidget.add,
+        openPage: (page) => launchUrl(page, mode: LaunchMode.externalApplication),
         widgetTaps: HomeWidget.widgetClicked,
       );
     }

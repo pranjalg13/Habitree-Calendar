@@ -339,6 +339,25 @@ class L10nEn extends L10n {
   String get notNow => 'Not now';
 
   @override
+  String onTimeTitle(String time) {
+    return 'Should reminders come right at $time?';
+  }
+
+  @override
+  String get onTimeBody =>
+      'To save battery, Android may hold them back for up to an hour unless you allow exact times.';
+
+  @override
+  String get onTimeHow => 'Android opens a page with one switch. Turn it on, then come back here.';
+
+  @override
+  String get onTimeAllow => 'Allow exact times';
+
+  @override
+  String get onTimeLater =>
+      'Reminders may come up to an hour late. You can change this in Settings.';
+
+  @override
   String get accountTitle => 'You do not need an account.';
 
   @override
@@ -388,6 +407,41 @@ class L10nEn extends L10n {
   String get signedOut => 'Signed out. Your tree is still on this phone.';
 
   @override
+  String get backupStopped => 'Backup has stopped';
+
+  @override
+  String get accessEnded => 'Your sign-in no longer works. Your progress is safe on this phone.';
+
+  @override
+  String get signInAgain => 'Sign in again';
+
+  @override
+  String get deleteBackup => 'Delete account and backup';
+
+  @override
+  String get deleteBackupTitle => 'Delete your account and backup?';
+
+  @override
+  String get deleteBackupDone => 'Account and backup deleted. Your tree is still on this phone.';
+
+  @override
+  String get deleteBackupFailed =>
+      'Deleting did not finish. Your backup may still be online, and you are still signed in.';
+
+  @override
+  String get userLeftTitle => 'One step is left';
+
+  @override
+  String get userLeftBody =>
+      'Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.';
+
+  @override
+  String get copyHabitsTitle => 'Copy your habits to this account?';
+
+  @override
+  String get copyHabits => 'Copy habits';
+
+  @override
   String get signInFailed => 'Google sign-in did not finish. Nothing was changed.';
 
   @override
@@ -434,6 +488,14 @@ class L10nEn extends L10n {
   String get privacy => 'Privacy';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String pageNotOpened(String address) {
+    return 'No browser could open the page. The address is $address.';
+  }
+
+  @override
   String get namesInNotifications => 'Show habit names in notifications';
 
   @override
@@ -467,10 +529,17 @@ class L10nEn extends L10n {
   String get soundsBody => 'When you tick a habit or tap the tree. Never on silent.';
 
   @override
-  String get birdsong => 'Birdsong';
+  String get quietSilent => 'Your phone is on silent or vibrate, so the tree is quiet too.';
 
   @override
-  String get birdsongBody => 'In the background, or crickets in the dark theme';
+  String get quietDoNotDisturb =>
+      'Do Not Disturb is blocking all media on your phone, so the tree is quiet too.';
+
+  @override
+  String get quietVolume => 'Your phone\'s media volume is all the way down.';
+
+  @override
+  String get soundVolume => 'Sound volume';
 
   @override
   String get yourTreeAndData => 'Your tree and data';
@@ -492,6 +561,15 @@ class L10nEn extends L10n {
 
   @override
   String get exportData => 'Export my data';
+
+  @override
+  String get exportToPhone => 'Save to this phone';
+
+  @override
+  String get exportShare => 'Send to another app';
+
+  @override
+  String get exported => 'Saved. You can bring it back with \"Import from a file\".';
 
   @override
   String get importData => 'Import from a file';
@@ -522,7 +600,7 @@ class L10nEn extends L10n {
 
   @override
   String get mergeBodyCloud =>
-      'Your Google backup already has a tree in it. Nothing changes until you choose.';
+      'Your backup already has a tree in it. Nothing changes until you choose.';
 
   @override
   String get mergeBodyFile =>
@@ -816,6 +894,16 @@ class L10nEn extends L10n {
   }
 
   @override
+  String copyHabitsBody(String from, String to) {
+    return 'This phone was last backed up to $from. If you continue, its habits are copied to the backup of $to.';
+  }
+
+  @override
+  String deleteBackupBody(String email) {
+    return 'This deletes the backup and the Habitree account of $email. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.';
+  }
+
+  @override
   String lastSynced(String email, String when) {
     return '$email\nLast synced $when';
   }
@@ -1055,5 +1143,5 @@ class L10nEn extends L10n {
       'There is no Habitree backup in that account yet. You can start fresh.';
 
   @override
-  String get mergeWaiting => 'Your phone and your Google backup have different trees.';
+  String get mergeWaiting => 'Your phone and your backup have different trees.';
 }

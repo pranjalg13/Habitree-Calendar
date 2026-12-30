@@ -50,10 +50,15 @@ class FakeReminders implements Reminders {
   }
 
   bool isOnTime = true;
+  bool grantsOnTime = true;
+  int askedOnTime = 0;
   @override
   Future<bool> onTime() async => isOnTime;
   @override
-  Future<void> askOnTime() async => isOnTime = true;
+  Future<void> askOnTime() async {
+    askedOnTime++;
+    isOnTime = grantsOnTime;
+  }
 
   @override
   Future<void> book(
@@ -71,11 +76,26 @@ class FakeFiles implements Files {
   Future<String?> pick() async => toPick;
   @override
   Future<void> share(String name, String text) async => shared[name] = text;
+
+  /// Whether the person picks a place when asked for one.
+  bool picksPlace = true;
+  Object? failSave;
+  final kept = <String, String>{};
+
+  @override
+  Future<bool> save(String name, String text) async {
+    if (failSave != null) throw failSave!;
+    if (picksPlace) kept[name] = text;
+    return picksPlace;
+  }
 }
 
 class FakeSounds implements Sounds {
   final heard = <String>[];
-  Background? playing;
+  Quiet? isQuiet;
+
+  @override
+  Future<Quiet?> quiet() async => isQuiet;
 
   @override
   void prepare(int habits) {}
@@ -89,8 +109,6 @@ class FakeSounds implements Sounds {
   void fall() => heard.add('fall');
   @override
   void rustle() => heard.add('rustle');
-  @override
-  Future<void> background(Background? sound) async => playing = sound;
 }
 
 const sampleNames = ['Morning walk', 'Meditate', 'No sugar in tea', 'Gym', 'Read 10 pages'];
@@ -164,6 +182,8 @@ class Phone {
   final FakeReminders reminders;
   final FakeFiles files;
   final sounds = FakeSounds();
+  final opened = <String>[];
+  bool hasBrowser = true;
 }
 
 /// Starts the real app on a fake phone of the design's size.
@@ -221,6 +241,10 @@ Future<Phone> launch(
       files: files,
       sounds: phone.sounds,
       addWidget: () async => canAddWidget,
+      openPage: (page) async {
+        phone.opened.add('$page');
+        return phone.hasBrowser;
+      },
       home: home,
       widgetTaps: widgetTaps,
     ),

@@ -109,6 +109,18 @@
   "remindersPrivacy": "Habit names stay off your lock screen unless you choose to show them in Settings.",
   "allowReminders": "Allow reminders",
   "notNow": "Not now",
+  "onTimeTitle": "Should reminders come right at {time}?",
+  "@onTimeTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "onTimeBody": "To save battery, Android may hold them back for up to an hour unless you allow exact times.",
+  "onTimeHow": "Android opens a page with one switch. Turn it on, then come back here.",
+  "onTimeAllow": "Allow exact times",
+  "onTimeLater": "Reminders may come up to an hour late. You can change this in Settings.",
   "accountTitle": "You do not need an account.",
   "accountBody": "Habitree works fully on this phone, even offline.",
   "onThisPhone": "On this phone",
@@ -125,6 +137,17 @@
   "syncNow": "Sync now",
   "signOut": "Sign out",
   "signedOut": "Signed out. Your tree is still on this phone.",
+  "backupStopped": "Backup has stopped",
+  "accessEnded": "Your sign-in no longer works. Your progress is safe on this phone.",
+  "signInAgain": "Sign in again",
+  "deleteBackup": "Delete account and backup",
+  "deleteBackupTitle": "Delete your account and backup?",
+  "deleteBackupDone": "Account and backup deleted. Your tree is still on this phone.",
+  "deleteBackupFailed": "Deleting did not finish. Your backup may still be online, and you are still signed in.",
+  "userLeftTitle": "One step is left",
+  "userLeftBody": "Your backup is deleted and you are signed out, but your name and email are still saved with Habitree. To remove them too, sign in again and delete once more.",
+  "copyHabitsTitle": "Copy your habits to this account?",
+  "copyHabits": "Copy habits",
   "signInFailed": "Google sign-in did not finish. Nothing was changed.",
   "signInNotSetUp": "Google sign-in is not set up in this version of the app.",
   "language": "Language",
@@ -140,6 +163,15 @@
   "addWidget": "Add the widget to the home screen",
   "addWidgetByHand": "Hold an empty spot on your home screen, then choose Widgets and Habitree.",
   "privacy": "Privacy",
+  "privacyPolicy": "Privacy policy",
+  "pageNotOpened": "No browser could open the page. The address is {address}.",
+  "@pageNotOpened": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "namesInNotifications": "Show habit names in notifications",
   "namesInNotificationsOff": "Off, so names stay off your lock screen",
   "namesInNotificationsOn": "On, so names can appear on your lock screen",
@@ -151,8 +183,10 @@
   "movingSceneBody": "The tree sways, with birds, or fireflies in the dark theme",
   "sounds": "Sounds",
   "soundsBody": "When you tick a habit or tap the tree. Never on silent.",
-  "birdsong": "Birdsong",
-  "birdsongBody": "In the background, or crickets in the dark theme",
+  "quietSilent": "Your phone is on silent or vibrate, so the tree is quiet too.",
+  "quietDoNotDisturb": "Do Not Disturb is blocking all media on your phone, so the tree is quiet too.",
+  "quietVolume": "Your phone's media volume is all the way down.",
+  "soundVolume": "Sound volume",
   "yourTreeAndData": "Your tree and data",
   "howGrowthWorks": "How growth and shields work",
   "theme": "Theme",
@@ -160,6 +194,9 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "exportData": "Export my data",
+  "exportToPhone": "Save to this phone",
+  "exportShare": "Send to another app",
+  "exported": "Saved. You can bring it back with \"Import from a file\".",
   "importData": "Import from a file",
   "importBadFile": "That file is not a Habitree backup, or it is damaged. Nothing was changed.",
   "importNewer": "That backup was made by a newer version of Habitree. Update the app, then try again.",
@@ -168,7 +205,7 @@
   "savedCopies": "Copies saved on this phone",
   "savedCopiesNone": "Habitree saves a copy here before it replaces or combines anything.",
   "mergeTitle": "Choose what to keep",
-  "mergeBodyCloud": "Your Google backup already has a tree in it. Nothing changes until you choose.",
+  "mergeBodyCloud": "Your backup already has a tree in it. Nothing changes until you choose.",
   "mergeBodyFile": "This file has a tree in it, and so does your phone. Nothing changes until you choose.",
   "thisPhone": "This phone",
   "googleBackup": "Google backup",
@@ -454,6 +491,25 @@
       }
     }
   },
+  "copyHabitsBody": "This phone was last backed up to {from}. If you continue, its habits are copied to the backup of {to}.",
+  "@copyHabitsBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBackupBody": "This deletes the backup and the Habitree account of {email}. Google will ask you to choose the account once more. Your other phones stop syncing. The tree on this phone stays.",
+  "@deleteBackupBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "lastSynced": "{email}\nLast synced {when}",
   "@lastSynced": {
     "placeholders": {
@@ -654,5 +710,5 @@
   "iconCup": "Cup",
   "iconDumbbell": "Dumbbell",
   "noBackupFound": "There is no Habitree backup in that account yet. You can start fresh.",
-  "mergeWaiting": "Your phone and your Google backup have different trees."
+  "mergeWaiting": "Your phone and your backup have different trees."
 }

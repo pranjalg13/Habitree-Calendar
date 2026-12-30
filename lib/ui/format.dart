@@ -6,6 +6,7 @@ import '../domain/ledger.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
 import '../l10n/app_localizations.dart';
+import '../services/sounds.dart';
 
 extension FormatContext on BuildContext {
   L10n get l => L10n.of(this);
@@ -32,6 +33,12 @@ extension FormatContext on BuildContext {
   String weekdayLong(int i) => DateFormat('EEEE', _tag).format(Day(4 + i).asLocalDate);
   String weekdayShort(int i) => DateFormat('EEE', _tag).format(Day(4 + i).asLocalDate);
   String weekdayLetter(int i) => DateFormat('EEEEE', _tag).format(Day(4 + i).asLocalDate);
+
+  String quietWords(Quiet quiet) => switch (quiet) {
+    Quiet.silent => l.quietSilent,
+    Quiet.doNotDisturb => l.quietDoNotDisturb,
+    Quiet.volume => l.quietVolume,
+  };
 
   /// Follows the phone's 12 or 24 hour setting.
   String clock(int minutes) => MaterialLocalizations.of(this).formatTimeOfDay(

@@ -102,41 +102,6 @@ function fall(a, t) {
   rustle(a, t, 0.4);
 }
 
-function bird(a, t) {
-  const f = rnd(2300, 3600), p = rnd(-0.8, 0.8), n = 2 + Math.floor(Math.random() * 4);
-  for (let k = 0; k < n; k++) {
-    tone(a, f * rnd(0.92, 1.1), t + k * rnd(0.12, 0.17), { g: 0.035, att: 0.015, dec: 0.09, to: f * rnd(1.15, 1.4), glide: 0.07, pan: p });
-  }
-}
-
-function cricket(a, t) {
-  const f = rnd(4100, 4500), p = rnd(-0.7, 0.7);
-  for (let k = 0; k < 3; k++) tone(a, f, t + k * 0.055, { g: 0.014, att: 0.01, dec: 0.05, pan: p });
-}
-
-// A soft wind whose swell repeats every ten seconds, so that a loop can end where it began.
-function wind(a) {
-  const c = a.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), e = c.createGain(), l = c.createOscillator(), d = c.createGain();
-  s.buffer = a.noise;
-  s.loop = true;
-  b.type = 'bandpass';
-  b.frequency.value = 420;
-  b.Q.value = 0.6;
-  e.gain.value = 0.045;
-  l.frequency.value = 0.1;
-  d.gain.value = 0.025;
-  l.connect(d).connect(e.gain);
-  s.connect(b).connect(e).connect(a.m);
-  s.start(0);
-  l.start(0);
-}
-
-const LOOP = 40, OVERLAP = 3;
-function scene(a, one, least, most) {
-  wind(a);
-  for (let t = 1.5; t < LOOP - 1.5; t += rnd(least, most)) one(a, t);
-}
-
 const SOUNDS = {
   ...Object.fromEntries(NOTES.map((f, i) => [`tick_${i}`, [2.2, (a) => kalimba(a, f, 0)]])),
   ...Object.fromEntries(NOTES.map((f, i) => [`untick_${i}`, [1.8, (a) => kalimba(a, f / 2, 0, 0.55)]])),
@@ -144,28 +109,18 @@ const SOUNDS = {
   grow_stage: [4.2, (a) => grow(a, 0, true)],
   fall: [2.8, (a) => fall(a, 0)],
   rustle: [1.4, (a) => rustle(a, 0, 1.3)],
-  birds: [LOOP + OVERLAP, (a) => scene(a, bird, 0.9, 3.6), true],
-  crickets: [LOOP + OVERLAP, (a) => scene(a, cricket, 0.35, 0.9), true],
 };
 
 // Returns the samples of one sound as 16-bit numbers in base64, left and right in turn.
 async function render(name) {
-  const [seconds, play, loops] = SOUNDS[name];
+  const [seconds, play] = SOUNDS[name];
   seed = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
   const ctx = new OfflineAudioContext(2, seconds * RATE, RATE);
   play(setup(ctx));
   const out = await ctx.startRendering();
   const sides = [out.getChannelData(0), out.getChannelData(1)];
-  let n = out.length;
-  if (loops) {
-    // Blend what follows the end into the beginning.
-    n = LOOP * RATE;
-    const m = OVERLAP * RATE;
-    for (const s of sides) for (let i = 0; i < m; i++) s[i] = s[i] * Math.sin((i / m) * Math.PI / 2) + s[n + i] * Math.cos((i / m) * Math.PI / 2);
-  } else {
-    const m = RATE * 0.15;
-    for (const s of sides) for (let i = 0; i < m; i++) s[n - 1 - i] *= i / m;
-  }
+  const n = out.length, m = RATE * 0.15;
+  for (const s of sides) for (let i = 0; i < m; i++) s[n - 1 - i] *= i / m;
   const pcm = new Int16Array(n * 2);
   for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) pcm[i * 2 + c] = Math.max(-1, Math.min(1, sides[c][i])) * 32767;
   const bytes = new Uint8Array(pcm.buffer);

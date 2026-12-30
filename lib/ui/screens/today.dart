@@ -26,10 +26,7 @@ class TodayScreen extends StatelessWidget {
         constraints: BoxConstraints(minHeight: box.maxHeight),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Birdsong(child: _Header()),
-            _Sheet(),
-          ],
+          children: [_Header(), _Sheet()],
         ),
       ),
     ),
@@ -56,6 +53,15 @@ class _HeaderState extends State<_Header> {
     if (!app.settings.sounds) return;
     sounds.prepare(app.ledger.todayRecord.scheduled.length);
     if (_leafFell!) sounds.fall();
+  }
+
+  /// Someone who taps the tree wants to hear it, so this says why they cannot. A tick is not
+  /// about the sound and stays without a word.
+  Future<void> _rustle() async {
+    if (!context.app.settings.sounds) return;
+    final sounds = HabitreeScope.of(context).sounds..rustle();
+    final quiet = await sounds.quiet();
+    if (quiet != null && mounted) showNote(context, context.quietWords(quiet));
   }
 
   /// The largest size up to [usual] at which the crown stays clear of the words beside
@@ -114,9 +120,7 @@ class _HeaderState extends State<_Header> {
             treeBottom: 22,
             treeSize: size,
             label: l.treeLabel(context.stageName(ledger.stage), ledger.points),
-            onTap: () {
-              if (app.settings.sounds) HabitreeScope.of(context).sounds.rustle();
-            },
+            onTap: _rustle,
           ),
         ),
         ConstrainedBox(
