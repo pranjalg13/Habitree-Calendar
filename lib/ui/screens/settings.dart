@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controller.dart';
 import '../../data/settings.dart';
 import '../../domain/day.dart';
+import '../../services/sounds.dart';
 import '../account.dart';
 import '../format.dart';
 import '../scope.dart';
@@ -12,6 +13,9 @@ import '../widgets/habit_fields.dart';
 import '../widgets/icons.dart';
 import 'growth.dart';
 import 'import.dart';
+
+/// Google Play asks for this link inside the app. The page is in website/public.
+final _policy = Uri.parse('https://habitree-519216.web.app/privacy.html');
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -23,7 +27,9 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   bool? _allowed;
   bool? _onTime;
+  Quiet? _quiet;
   bool _signingIn = false;
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -50,19 +56,34 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
 
   Future<void> _checkAllowed() async {
-    final reminders = HabitreeScope.of(context).reminders;
+    final scope = HabitreeScope.of(context);
+    final reminders = scope.reminders;
     final allowed = await reminders.allowed();
     final onTime = await reminders.onTime();
+    final quiet = await scope.sounds.quiet();
     if (!mounted) return;
     setState(() {
       _allowed = allowed;
       _onTime = onTime;
+      _quiet = quiet;
     });
   }
 
   Future<void> _addWidget() async {
     final asked = await HabitreeScope.of(context).addWidget();
     if (!asked && mounted) showNote(context, context.l.addWidgetByHand);
+  }
+
+  Future<void> _openPolicy() async {
+    var opened = false;
+    try {
+      opened = await HabitreeScope.of(context).openPage(_policy);
+    } catch (e) {
+      debugPrint('Could not open the page: $e');
+    }
+    if (!opened && mounted) {
+      showNote(context, context.l.pageNotOpened('${_policy.host}${_policy.path}'));
+    }
   }
 
   Future<void> _allowOnTime() async {
@@ -75,17 +96,43 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     await _checkAllowed();
   }
 
-  void _set(Settings Function(Settings) change) =>
+  Future<bool> _set(Settings Function(Settings) change) =>
       saved(context, context.app.updateSettings(change));
 
   Future<void> _export() async {
     final app = context.app;
     final d = app.today;
     final date = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.dayOfMonth}'.padLeft(2, '0')}';
-    await saved(
-      context,
-      HabitreeScope.of(context).files.share('habitree-$date.json', app.exportText()),
+    final name = 'habitree-$date.json';
+    final files = HabitreeScope.of(context).files;
+    final toPhone = await showDialog<bool>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        backgroundColor: context.hb.surface,
+        title: Text(context.l.exportData, style: display(22)),
+        children: [
+          for (final (words, value) in [
+            (context.l.exportToPhone, true),
+            (context.l.exportShare, false),
+          ])
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(context, value),
+              child: Text(words, style: text(17)),
+            ),
+        ],
+      ),
     );
+    if (toPhone == null || !mounted) return;
+    if (!toPhone) {
+      await saved(context, files.share(name, app.exportText()));
+      return;
+    }
+    var done = false;
+    final ok = await saved(context, () async {
+      done = await files.save(name, app.exportText());
+    }());
+    if (ok && done && mounted) showNote(context, context.l.exported);
   }
 
   Future<void> _pickTheme() async {
@@ -123,6 +170,41 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     AppTheme.light => context.l.themeLight,
     AppTheme.dark => context.l.themeDark,
   };
+
+  Future<void> _signIn() async {
+    setState(() => _signingIn = true);
+    await signInWithGoogle(context);
+    if (mounted) setState(() => _signingIn = false);
+  }
+
+  Future<void> _deleteBackup() async {
+    final app = context.app;
+    final l = context.l;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DeleteBackupDialog(app.settings.account ?? ''),
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _deleting = true);
+    var result = DeleteBackupResult.failed;
+    final ok = await saved(context, () async {
+      result = await app.deleteBackup();
+    }());
+    if (!mounted) return;
+    setState(() => _deleting = false);
+    if (!ok) return;
+    switch (result) {
+      case DeleteBackupResult.done:
+        showNote(context, l.deleteBackupDone);
+      case DeleteBackupResult.cancelled:
+        break;
+      case DeleteBackupResult.failed:
+        showNote(context, l.deleteBackupFailed);
+      case DeleteBackupResult.userLeft:
+        // A dialog, because a note goes away too soon for something that needs doing.
+        await showDialog<void>(context: context, builder: (_) => const _UserLeftDialog());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,6 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             onChanged: (v) => _set((s) => s.copyWith(namesOnWidget: v)),
           ),
           _LinkRow(l.addWidget, onTap: _addWidget),
+          _LinkRow(l.privacyPolicy, onTap: _openPolicy),
           _Heading(l.treePage),
           _SwitchRow(
             l.movingScene,
@@ -202,25 +285,24 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
           _SwitchRow(
             l.sounds,
-            l.soundsBody,
+            _quiet == null ? l.soundsBody : context.quietWords(_quiet!),
             value: s.sounds,
             onChanged: (v) => _set((s) => s.copyWith(sounds: v)),
           ),
-          _SwitchRow(
-            l.birdsong,
-            l.birdsongBody,
-            value: s.birdsong,
-            onChanged: (v) => _set((s) => s.copyWith(birdsong: v)),
-          ),
+          if (s.sounds)
+            _VolumeRow(
+              s.soundVolume,
+              onChanged: (v) async {
+                final sounds = HabitreeScope.of(context).sounds;
+                if (!await _set((s) => s.copyWith(soundVolume: v))) return;
+                sounds.tick(3);
+              },
+            ),
           _Heading(l.yourTreeAndData),
           _LinkRow(l.howGrowthWorks, onTap: () => open(context, const GrowthScreen())),
           _LinkRow(l.theme, value: _themeName(context, s.theme), onTap: _pickTheme),
           _LinkRow(l.exportData, onTap: _export),
           _LinkRow(l.importData, onTap: () => open(context, const ImportScreen())),
-          _LinkRow(
-            MaterialLocalizations.of(context).licensesPageTitle,
-            onTap: () => showLicensePage(context: context, applicationName: l.appName),
-          ),
         ],
       ),
     );
@@ -231,11 +313,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final l = context.l;
     final s = app.settings;
     final signedIn = s.account != null;
+    final ended = app.syncState == SyncState.ended;
+    final changing = _signingIn || _deleting;
     final synced = s.lastSynced == null ? null : DateTime.fromMillisecondsSinceEpoch(s.lastSynced!);
     final body = switch (app.syncState) {
       SyncState.off => l.notBackedUpBody,
       SyncState.syncing => l.syncing,
       SyncState.failed => l.syncFailed,
+      SyncState.ended => l.accessEnded,
       SyncState.idle when synced == null => s.account!,
       SyncState.idle => l.lastSynced(
         s.account!,
@@ -260,7 +345,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        signedIn ? l.backedUp : l.notBackedUp,
+                        ended
+                            ? l.backupStopped
+                            : signedIn
+                            ? l.backedUp
+                            : l.notBackedUp,
                         style: text(17, weight: 700, height: 1.38),
                       ),
                       Text(body, style: text(16, height: 1.38, color: c.inkMuted)),
@@ -271,35 +360,80 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             ],
           ),
           const SizedBox(height: 10),
-          if (!signedIn)
+          if (!signedIn || ended)
             HbButton(
-              l.continueWithGoogle,
+              signedIn ? l.signInAgain : l.continueWithGoogle,
               kind: ButtonKind.line,
               busy: _signingIn,
-              onPressed: () async {
-                setState(() => _signingIn = true);
-                await signInWithGoogle(context);
-                if (mounted) setState(() => _signingIn = false);
-              },
+              onPressed: _deleting ? null : _signIn,
             )
-          else ...[
+          else
             HbButton(
               l.syncNow,
               kind: ButtonKind.line,
               busy: app.syncState == SyncState.syncing,
-              onPressed: app.sync,
+              onPressed: changing ? null : app.sync,
             ),
+          if (signedIn) ...[
             HbButton(
               l.signOut,
               kind: ButtonKind.quiet,
-              onPressed: () async {
-                final ok = await saved(context, app.signOut());
-                if (ok && context.mounted) showNote(context, l.signedOut);
-              },
+              onPressed: changing
+                  ? null
+                  : () async {
+                      final ok = await saved(context, app.signOut());
+                      if (ok && context.mounted) showNote(context, l.signedOut);
+                    },
+            ),
+            HbButton(
+              l.deleteBackup,
+              kind: ButtonKind.quiet,
+              busy: _deleting,
+              onPressed: changing ? null : _deleteBackup,
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DeleteBackupDialog extends StatelessWidget {
+  const _DeleteBackupDialog(this.email);
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      backgroundColor: context.hb.surface,
+      scrollable: true,
+      title: Text(l.deleteBackupTitle, style: display(22)),
+      content: Text(l.deleteBackupBody(email), style: text(16)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.delete),
+        ),
+      ],
+    );
+  }
+}
+
+class _UserLeftDialog extends StatelessWidget {
+  const _UserLeftDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      backgroundColor: context.hb.surface,
+      scrollable: true,
+      title: Text(l.userLeftTitle, style: display(22)),
+      content: Text(l.userLeftBody, style: text(16)),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.ok))],
     );
   }
 }
@@ -357,6 +491,46 @@ class _Line extends StatelessWidget {
       border: Border(bottom: BorderSide(color: context.hb.line)),
     ),
     child: child,
+  );
+}
+
+/// A slider that is saved, and heard, when it is let go.
+class _VolumeRow extends StatefulWidget {
+  const _VolumeRow(this.value, {required this.onChanged});
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_VolumeRow> createState() => _VolumeRowState();
+}
+
+class _VolumeRowState extends State<_VolumeRow> {
+  double? _dragged;
+
+  @override
+  Widget build(BuildContext context) => _Line(
+    child: Row(
+      children: [
+        ExcludeSemantics(
+          child: Text(context.l.soundVolume, style: text(17, weight: 500, height: 1.32)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: MergeSemantics(
+            child: Semantics(
+              label: context.l.soundVolume,
+              child: Slider(
+                min: .1,
+                divisions: 9,
+                value: (_dragged ?? widget.value).clamp(.1, 1),
+                onChanged: (v) => setState(() => _dragged = v),
+                onChangeEnd: widget.onChanged,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
 

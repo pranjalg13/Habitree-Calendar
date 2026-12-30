@@ -12,7 +12,7 @@ This is why a late sync, a deleted habit or an imported file cannot leave the nu
 | --- | --- | --- |
 | `lib/domain` | Rules, dates, merging, what to notify, what the widget shows, tree shape. Plain Dart. | Nothing |
 | `lib/data` | SQLite storage and settings | domain |
-| `lib/services` | Google Drive, notifications, files, the Android widget. Each is behind an interface, so tests can replace it. | domain, data |
+| `lib/services` | Firebase, notifications, files, the Android widget. Each is behind an interface, so tests can replace it. | domain, data |
 | `lib/app` | `AppController`, the only thing that changes state, and `Outside`, which keeps reminders and the widget in step | all of the above |
 | `lib/ui` | Screens, the theme and the drawing of the tree | all of the above |
 
@@ -36,7 +36,9 @@ Snapshot(treeId, habits, schedules, completions)
 
 ## Sync
 
-`CloudStore` has two operations: read the backup and write it. `DriveStore` implements them with one JSON file in the hidden app folder of the person's Google Drive.
+`CloudStore` has three operations: read the backup, write it and delete it. `FirestoreStore` implements them with one document per person, `users/<uid>`, which holds the whole backup compressed. One sync costs one read and at most one write. It talks to Firestore's web API, so the app does not carry Firestore's own offline database next to its own.
+
+A write names the version that was read. If another phone wrote in between, Firestore refuses it, and the sync reads and merges again, up to three times. `firestore.rules` lets each person reach only their own document.
 
 `mergeSnapshots` joins two histories record by record. The newer `updatedAt` wins. The order does not matter and repeating it changes nothing, so devices end up the same however they take turns. An edit is always stamped later than the version it changes, even if another device's clock runs fast.
 
@@ -44,7 +46,11 @@ Each tree has a `treeId`. Two devices with the same id merge silently. When the 
 
 Combining two unrelated trees keeps every habit from both. Two habits with the same name stay separate, because the app cannot know that they are the same.
 
-Signing out stops syncing and removes nothing.
+Signing out stops syncing and removes nothing. The phone remembers the last account it synced with. If someone then signs in with another one, the habits go there only after a yes, or after the choice between two different trees. No sync runs while the account changes, because Firebase only knows the current one.
+
+Deleting goes in this order: wait for a running sync, ask for the account once more, delete the document, delete the Firebase user, sign out. If deleting the document fails, the person stays signed in. If only deleting the user fails, they are told how to finish. Another phone may hold a proof of sign-in that works for up to an hour longer, so a new document is only ever made with a fresh one. A deleted user cannot get that, so no old phone brings the backup back.
+
+When Firestore refuses a token, `FirestoreStore` tries once more with a new one. If that is refused too, or Firebase no longer knows the user, the state is `SyncState.ended` and Settings offers to sign in again. Any other failure is tried again at the next sync.
 
 ## Reminders
 
@@ -68,9 +74,9 @@ Ticking on the widget starts `onWidgetTick` in the background with its own datab
 
 A sound follows a tap, never a change in the records, so a sync or a tick on the widget is silent. `PhoneSounds` decides whether anything may be heard:
 
-- Nothing plays while the ringer is on silent or vibrate. `MainActivity` tells the app when that changes.
-- Sounds mix with other apps instead of pausing them. Birds do not start while other music plays.
-- Birds stop when Today is covered or the app goes to the back.
+- Nothing plays while the ringer is on silent or vibrate, or while Do Not Disturb blocks media. An ordinary Do Not Disturb lets the sounds through, like other media. `MainActivity` tells the app how the phone is set. Tapping the tree on a quiet phone says why.
+- Sounds mix with other apps instead of pausing them. The person sets their volume in Settings, on top of the phone's media volume.
+- Nothing plays in the background.
 
 The files in `assets/sounds` are made by `tool/sounds`, from sine waves and noise. Nothing is recorded, so there is no licence to follow.
 

@@ -338,6 +338,24 @@ class L10nHi extends L10n {
   String get notNow => 'अभी नहीं';
 
   @override
+  String onTimeTitle(String time) {
+    return 'क्या रिमाइंडर ठीक $time पर आएँ?';
+  }
+
+  @override
+  String get onTimeBody =>
+      'बैटरी बचाने के लिए Android उन्हें एक घंटे तक रोक सकता है, जब तक आप सही समय की अनुमति न दें।';
+
+  @override
+  String get onTimeHow => 'Android एक स्विच वाला पेज खोलेगा। उसे चालू करें, फिर यहाँ वापस आएँ।';
+
+  @override
+  String get onTimeAllow => 'सही समय की अनुमति दें';
+
+  @override
+  String get onTimeLater => 'रिमाइंडर एक घंटे तक देर से आ सकते हैं। इसे सेटिंग में बदल सकते हैं।';
+
+  @override
   String get accountTitle => 'खाते की ज़रूरत नहीं है।';
 
   @override
@@ -387,6 +405,41 @@ class L10nHi extends L10n {
   String get signedOut => 'साइन आउट हो गया। आपका पेड़ इसी फ़ोन में है।';
 
   @override
+  String get backupStopped => 'बैकअप रुक गया है';
+
+  @override
+  String get accessEnded => 'आपका साइन-इन अब काम नहीं कर रहा। आपकी प्रगति इस फ़ोन में सुरक्षित है।';
+
+  @override
+  String get signInAgain => 'फिर से साइन इन करें';
+
+  @override
+  String get deleteBackup => 'खाता और बैकअप मिटाएँ';
+
+  @override
+  String get deleteBackupTitle => 'अपना खाता और बैकअप मिटाएँ?';
+
+  @override
+  String get deleteBackupDone => 'खाता और बैकअप मिट गए। आपका पेड़ इसी फ़ोन में है।';
+
+  @override
+  String get deleteBackupFailed =>
+      'मिटाना पूरा नहीं हुआ। आपका बैकअप अब भी ऑनलाइन हो सकता है, और आप साइन इन हैं।';
+
+  @override
+  String get userLeftTitle => 'एक काम बाकी है';
+
+  @override
+  String get userLeftBody =>
+      'आपका बैकअप मिट गया और आप साइन आउट हो गए, पर आपका नाम और ईमेल अब भी Habitree के पास हैं। इन्हें भी हटाने के लिए फिर से साइन इन करके एक बार और मिटाएँ।';
+
+  @override
+  String get copyHabitsTitle => 'अपनी आदतें इस खाते में कॉपी करें?';
+
+  @override
+  String get copyHabits => 'आदतें कॉपी करें';
+
+  @override
   String get signInFailed => 'Google साइन-इन पूरा नहीं हुआ। कुछ नहीं बदला।';
 
   @override
@@ -432,6 +485,14 @@ class L10nHi extends L10n {
   String get privacy => 'निजता';
 
   @override
+  String get privacyPolicy => 'निजता नीति';
+
+  @override
+  String pageNotOpened(String address) {
+    return 'कोई ब्राउज़र यह पेज नहीं खोल सका। पता है: $address';
+  }
+
+  @override
   String get namesInNotifications => 'सूचनाओं में आदतों के नाम दिखाएँ';
 
   @override
@@ -465,10 +526,17 @@ class L10nHi extends L10n {
   String get soundsBody => 'आदत पर निशान लगाने या पेड़ छूने पर। साइलेंट पर कभी नहीं।';
 
   @override
-  String get birdsong => 'पक्षियों की चहचहाहट';
+  String get quietSilent => 'आपका फ़ोन साइलेंट या वाइब्रेट पर है, इसलिए पेड़ भी चुप है।';
 
   @override
-  String get birdsongBody => 'पीछे धीमे-धीमे, या गहरी थीम में झींगुर';
+  String get quietDoNotDisturb =>
+      'आपके फ़ोन का \'परेशान न करें\' मोड हर आवाज़ रोक रहा है, इसलिए पेड़ भी चुप है।';
+
+  @override
+  String get quietVolume => 'आपके फ़ोन का मीडिया वॉल्यूम पूरी तरह बंद है।';
+
+  @override
+  String get soundVolume => 'आवाज़ का स्तर';
 
   @override
   String get yourTreeAndData => 'आपका पेड़ और डेटा';
@@ -490,6 +558,15 @@ class L10nHi extends L10n {
 
   @override
   String get exportData => 'मेरा डेटा एक्सपोर्ट करें';
+
+  @override
+  String get exportToPhone => 'इस फ़ोन में सेव करें';
+
+  @override
+  String get exportShare => 'किसी और ऐप में भेजें';
+
+  @override
+  String get exported => 'सेव हो गया। इसे \"फ़ाइल से इंपोर्ट करें\" से वापस ला सकते हैं।';
 
   @override
   String get importData => 'फ़ाइल से इंपोर्ट करें';
@@ -517,8 +594,7 @@ class L10nHi extends L10n {
   String get mergeTitle => 'क्या रखना है, चुनें';
 
   @override
-  String get mergeBodyCloud =>
-      'आपके Google बैकअप में पहले से एक पेड़ है। आपके चुनने तक कुछ नहीं बदलेगा।';
+  String get mergeBodyCloud => 'आपके बैकअप में पहले से एक पेड़ है। आपके चुनने तक कुछ नहीं बदलेगा।';
 
   @override
   String get mergeBodyFile =>
@@ -793,6 +869,16 @@ class L10nHi extends L10n {
   }
 
   @override
+  String copyHabitsBody(String from, String to) {
+    return 'इस फ़ोन का पिछला बैकअप $from पर था। आगे बढ़ने पर इसकी आदतें $to के बैकअप में कॉपी हो जाएँगी।';
+  }
+
+  @override
+  String deleteBackupBody(String email) {
+    return 'इससे $email का बैकअप और Habitree खाता मिट जाएगा। Google आपसे खाता एक बार फिर चुनने को कहेगा। आपके बाकी फ़ोन सिंक करना बंद कर देंगे। इस फ़ोन का पेड़ यहीं रहेगा।';
+  }
+
+  @override
   String lastSynced(String email, String when) {
     return '$email\nपिछला सिंक $when';
   }
@@ -998,5 +1084,5 @@ class L10nHi extends L10n {
       'उस खाते में अभी Habitree का कोई बैकअप नहीं है। आप नई शुरुआत कर सकते हैं।';
 
   @override
-  String get mergeWaiting => 'आपके फ़ोन और Google बैकअप में अलग-अलग पेड़ हैं।';
+  String get mergeWaiting => 'आपके फ़ोन और बैकअप में अलग-अलग पेड़ हैं।';
 }

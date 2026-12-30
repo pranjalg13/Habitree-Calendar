@@ -29,6 +29,7 @@ void main() {
     'import': const ImportScreen(),
     'merge': MergeScreen(incoming: sampleData(), source: MergeSource.cloud),
     for (var i = 1; i <= 5; i++) 'start $i': OnboardingScreen(initialStep: i),
+    'start on time': const OnboardingScreen(initialStep: 4, initialOnTime: true),
   };
   const shapes = {
     'small phone, double text': (Size(320, 568), 2.0),

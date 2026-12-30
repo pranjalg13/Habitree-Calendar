@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Each person can reach one document: their own. Nobody can list the others, and
+// anything not named here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      allow get, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['backup'])
+        && request.resource.data.backup is bytes;
+    }
+  }
+}

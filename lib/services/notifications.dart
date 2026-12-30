@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -95,7 +96,12 @@ class LocalReminders implements Reminders {
   @override
   Future<void> askOnTime() async {
     await _prepare();
-    await _android?.requestExactAlarmsPermission();
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } on PlatformException catch (e) {
+      // A few phones leave this page out. Reminders still come, only less exactly.
+      debugPrint('Asking for exact times failed: $e');
+    }
   }
 
   @override

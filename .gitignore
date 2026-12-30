@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Names the Firebase project. Not a secret, but each project brings its own.
+/android/app/google-services.json
+.firebase/

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habitree/app/controller.dart';
 import 'package:habitree/domain/models.dart';
 import 'package:habitree/domain/snapshot_codec.dart';
+import 'package:habitree/services/cloud.dart';
 
 import '../app_helpers.dart';
 
@@ -26,7 +27,7 @@ void main() {
   test('first sign-in uploads what is on the phone', () async {
     await add(phone, 'a');
     expect(await phone.app.signIn(), SignInResult.done);
-    expect(decodeSnapshot(cloud.files.single).habits.single.name, 'a');
+    expect(decodeSnapshot(cloud.backup!).habits.single.name, 'a');
     expect(phone.app.settings.lastSynced, isNotNull);
     expect(phone.app.syncState, SyncState.idle);
   });
@@ -45,7 +46,7 @@ void main() {
     await add(tablet, 'b');
     await tablet.app.signIn();
     expect(names(tablet), {'b'});
-    expect(decodeSnapshot(cloud.files.single).habits.single.name, 'b');
+    expect(decodeSnapshot(cloud.backup!).habits.single.name, 'b');
   });
 
   test('ticks made offline on both devices all survive', () async {
@@ -77,12 +78,10 @@ void main() {
     final b = await add(phone, 'b');
     await phone.app.signIn();
     await tablet.app.signIn();
-    final before = cloud.files.single;
+    final before = cloud.backup;
     await phone.tick(a);
     await phone.app.sync();
-    cloud.files
-      ..clear()
-      ..add(before); // Another device overwrote it from an older read.
+    cloud.backup = before; // Another device overwrote it from an older read.
     await tablet.tick(b);
     await tablet.app.sync();
     await phone.app.sync();
@@ -106,15 +105,30 @@ void main() {
     expect((await phone.store.load()).completions.single.done, isTrue);
   });
 
-  test('two starting files are combined into one', () async {
+  test('when another phone syncs in between, its changes are taken in too', () async {
     await add(phone, 'a');
-    await add(tablet, 'b');
-    cloud.files.addAll([phone.app.exportText(), tablet.app.exportText()]);
-    final third = await Device.start(morning, cloud: cloud);
-    await third.app.signIn();
-    expect(names(third), {'a', 'b'});
-    expect(cloud.files.length, 1);
-    await third.close();
+    await phone.app.signIn();
+    await tablet.app.signIn();
+    await add(phone, 'b');
+    await add(tablet, 'c');
+    cloud.duringRead = () async {
+      cloud.duringRead = null;
+      await tablet.app.sync();
+    };
+    await phone.app.sync();
+    expect(phone.app.syncState, SyncState.idle);
+    expect({for (final h in decodeSnapshot(cloud.backup!).habits) h.name}, {'a', 'b', 'c'});
+    expect(names(phone), {'a', 'b', 'c'});
+  });
+
+  test('it gives up after a few such tries, and nothing is lost', () async {
+    await add(phone, 'a');
+    await phone.app.signIn();
+    await add(phone, 'b');
+    cloud.failWrite = const CloudChanged();
+    await phone.app.sync();
+    expect(phone.app.syncState, SyncState.failed);
+    expect(names(phone), {'a', 'b'});
   });
 
   test('nothing new means nothing is uploaded', () async {
@@ -133,10 +147,10 @@ void main() {
   ]) {
     test('a $name cloud file is never overwritten', () async {
       await add(phone, 'a');
-      cloud.files.add(bad);
+      cloud.backup = bad;
       await phone.app.signIn();
       expect(phone.app.syncState, SyncState.failed);
-      expect(cloud.files.single, bad);
+      expect(cloud.backup, bad);
       expect(names(phone), {'a'});
     });
   }
@@ -148,7 +162,7 @@ void main() {
       await phone.tick(a);
       await add(tablet, 'tablet habit');
       await tablet.app.signIn();
-      cloudBefore = cloud.files.single;
+      cloudBefore = cloud.backup!;
       await phone.app.signIn();
     });
 
@@ -157,7 +171,7 @@ void main() {
       await phone.app.sync();
       await add(phone, 'more');
       await phone.app.sync();
-      expect(cloud.files.single, cloudBefore);
+      expect(cloud.backup, cloudBefore);
       expect(names(phone), {'phone habit', 'more'});
     });
 
@@ -175,13 +189,13 @@ void main() {
     test('use the backup replaces this phone only', () async {
       await phone.app.resolveCloud(KeepChoice.backup);
       expect(names(phone), {'tablet habit'});
-      expect(cloud.files.single, cloudBefore);
+      expect(cloud.backup, cloudBefore);
       expect((await phone.app.copies.list()).length, 2);
     });
 
     test('use this phone replaces the cloud, and the other device is asked', () async {
       await phone.app.resolveCloud(KeepChoice.phone);
-      expect(decodeSnapshot(cloud.files.single).habits.single.name, 'phone habit');
+      expect(decodeSnapshot(cloud.backup!).habits.single.name, 'phone habit');
       expect(names(phone), {'phone habit'});
       await tablet.app.sync();
       expect(tablet.app.cloudConflict, isNotNull);
@@ -200,7 +214,7 @@ void main() {
       expect(phone.app.cloudConflict, isNull);
       expect(phone.app.syncState, SyncState.off);
       expect(names(phone), {'phone habit'});
-      expect(cloud.files.single, cloudBefore);
+      expect(cloud.backup, cloudBefore);
     });
   });
 
@@ -222,10 +236,10 @@ void main() {
     expect(await phone.app.signIn(), SignInResult.cancelled);
     phone.account.failSignIn = Exception('x');
     expect(await phone.app.signIn(), SignInResult.failed);
-    phone.account.available = false;
+    phone.account.isAvailable = false;
     expect(await phone.app.signIn(), SignInResult.notSetUp);
     expect(phone.app.syncState, SyncState.off);
-    expect(cloud.files, isEmpty);
+    expect(cloud.backup, isNull);
   });
 
   test('a fast clock on one device cannot block edits on the other', () async {

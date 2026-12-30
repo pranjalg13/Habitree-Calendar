@@ -72,7 +72,9 @@ class _ImportScreenState extends State<ImportScreen> {
     setState(() => _busy = false);
     if (!ok) return;
     final app = context.app;
-    if (app.syncState == SyncState.failed) {
+    if (app.syncState == SyncState.ended) {
+      showNote(context, context.l.accessEnded);
+    } else if (app.syncState == SyncState.failed) {
       showNote(context, context.l.syncFailed);
     } else if (app.data.isEmpty) {
       showNote(context, context.l.noBackupFound);
@@ -110,10 +112,10 @@ class _ImportScreenState extends State<ImportScreen> {
                     busy: _busy,
                     onPressed: () => _bringIn(HabitreeScope.of(context).files.pick),
                   ),
-                  if (app.settings.account == null) ...[
+                  if (app.settings.account == null || app.syncState == SyncState.ended) ...[
                     const SizedBox(height: 10),
                     HbButton(
-                      l.continueWithGoogle,
+                      app.settings.account == null ? l.continueWithGoogle : l.signInAgain,
                       kind: ButtonKind.line,
                       onPressed: _busy ? null : _fromGoogle,
                     ),
